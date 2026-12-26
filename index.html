@@ -1,11 +1,213 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uk">
 <head>
-  <meta charset="UTF-8">
-  <title>Мой первый сайт</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d22" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>З Новим 2027 роком! ✨</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
 </head>
-<body>
-  <h1>Привет! Это мой сайт на GitHub Pages</h1>
-  <p>Я сделал(а) его через VS Code и Git.</p>
+<body class="no-scroll">
+  <!-- Декоративний сніг та новорічні смайлики на фоні -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <div class="emoji-layer" id="emoji-layer" aria-hidden="true"></div>
+
+  <!-- Святкова гірлянда зверху -->
+  <div class="garland" id="garland" aria-hidden="true"></div>
+
+  <!-- Стартовий екран (дозволяє музиці одразу стартувати на телефоні) -->
+  <div class="splash-overlay" id="splash-overlay">
+    <div class="splash-card">
+      <div class="splash-badge">✨ Новорічний сюрприз · 2027</div>
+      <div class="splash-icon" aria-hidden="true">🎄🎁</div>
+      <h1 class="splash-title">Для моєї найкращої</h1>
+      <p class="splash-text">
+        Я підготував для тебе святкову сторінку з музикою, побажаннями та маленьким квестом.
+        Увімкни звук — так буде найатмосферніше!
+      </p>
+      <button type="button" class="btn-primary splash-btn" id="start-btn">
+        🎁 Відкрити з музикою
+      </button>
+      <button type="button" class="btn-ghost" id="start-muted-btn">
+        Увійти без звуку
+      </button>
+    </div>
+  </div>
+
+  <!-- Основна сторінка -->
+  <main class="page">
+    <!-- Головний блок -->
+    <header class="hero">
+      <span class="pill">❄️ Зустрічаємо 2027 разом</span>
+      <h1 class="hero-title">З прийдешнім Новим роком!</h1>
+      <p class="hero-subtitle">
+        Нехай цей рік принесе нам ще більше теплих моментів, сміху, обіймів і виконаних мрій ✨
+      </p>
+    </header>
+
+    <!-- Таймер зворотного відліку -->
+    <section class="card countdown-card" aria-label="Зворотний відлік до 2027 року">
+      <h2 class="section-title">До Нового 2027 року залишилось</h2>
+      <div class="countdown-grid" id="countdown-grid">
+        <div class="time-box">
+          <span class="time-value" id="days">00</span>
+          <span class="time-label">днів</span>
+        </div>
+        <div class="time-box">
+          <span class="time-value" id="hours">00</span>
+          <span class="time-label">годин</span>
+        </div>
+        <div class="time-box">
+          <span class="time-value" id="minutes">00</span>
+          <span class="time-label">хвилин</span>
+        </div>
+        <div class="time-box">
+          <span class="time-value" id="seconds">00</span>
+          <span class="time-label">секунд</span>
+        </div>
+      </div>
+      <p class="countdown-message" id="countdown-message" hidden>
+        🎉 З Новим 2027 роком! Нехай кожен день буде чарівним! 💖
+      </p>
+    </section>
+
+    <!-- Музичний плеєр -->
+    <section class="card player-card" id="music" aria-label="Новорічний музичний плеєр">
+      <div class="player-header">
+        <div class="vinyl" id="player-disc" aria-hidden="true">🎵</div>
+        <div class="track-meta">
+          <span class="track-badge">🎶 Святковий плейлист</span>
+          <h2 class="track-title" id="track-title">Трек 1 — Новорічний настрій</h2>
+          <p class="track-subtitle" id="track-subtitle">Перша мелодія для нашої казки</p>
+        </div>
+      </div>
+
+      <!-- Кнопки перемикання між треками (додаються з app.js) -->
+      <div class="track-buttons" id="track-buttons"></div>
+
+      <!-- Повідомлення про стан або помилку файлу -->
+      <p class="player-status" id="player-status" role="status"></p>
+
+      <!-- Прогрес треку -->
+      <div class="seek-row">
+        <span class="time-code" id="current-time">0:00</span>
+        <input
+          type="range"
+          id="seek-bar"
+          class="slider seek-slider"
+          min="0"
+          max="100"
+          value="0"
+          step="0.1"
+          aria-label="Перемотати трек"
+        />
+        <span class="time-code" id="duration-time">0:00</span>
+      </div>
+
+      <!-- Основні кнопки керування -->
+      <div class="player-controls">
+        <button type="button" class="icon-btn" id="prev-btn" aria-label="Попередній трек" title="Попередній трек">
+          ⏮
+        </button>
+        <button type="button" class="play-btn" id="play-pause-btn" aria-label="Увімкнути або зупинити музику" aria-pressed="false">
+          ▶ Увімкнути
+        </button>
+        <button type="button" class="icon-btn" id="next-btn" aria-label="Наступний трек" title="Наступний трек">
+          ⏭
+        </button>
+      </div>
+
+      <!-- Регулювання гучності -->
+      <div class="volume-row">
+        <button type="button" class="volume-toggle" id="mute-btn" aria-label="Вимкнути або увімкнути звук" title="Вимкнути або увімкнути звук">
+          🔊
+        </button>
+        <input
+          type="range"
+          id="volume-slider"
+          class="slider volume-slider"
+          min="0"
+          max="1"
+          step="0.01"
+          value="0.7"
+          aria-label="Рівень гучності музики"
+        />
+        <span class="ios-volume-hint" id="ios-volume-hint">Гучність — кнопками збоку</span>
+        <span class="volume-value" id="volume-value">70%</span>
+      </div>
+    </section>
+
+    <!-- Інтерактивні новорічні побажання -->
+    <section class="wishes-section">
+      <h2 class="section-title">Натискай на кульки — відкривай побажання 🎄</h2>
+      <div class="wishes-grid" id="wishes-grid"></div>
+    </section>
+
+    <!-- Портал для майбутнього квесту -->
+    <section class="card quest-card">
+      <div class="quest-emoji" aria-hidden="true">🧩✨</div>
+      <h2 class="section-title">Головний сюрприз попереду</h2>
+      <p class="quest-text">
+        Це ще не все! Я готую для тебе особливий новорічний квест із загадками та призом у фіналі.
+      </p>
+      <button type="button" class="btn-primary quest-btn" id="open-quest-btn">
+        🎄 Почати новорічний квест
+      </button>
+    </section>
+
+    <footer class="footer">
+      <p>Зроблено з любов’ю · З Новим 2027 роком 💖</p>
+    </footer>
+  </main>
+
+  <!-- Міні-плеєр внизу екрана -->
+  <div class="mini-player" id="mini-player" aria-label="Швидке керування музикою">
+    <button type="button" class="mini-play-btn" id="mini-play-btn" aria-label="Увімкнути або зупинити музику" aria-pressed="false">
+      ▶
+    </button>
+    <span class="mini-track-name" id="mini-track-name">Трек 1</span>
+    <button type="button" class="mini-mute-btn" id="mini-mute-btn" aria-label="Вимкнути або увімкнути звук">
+      🔊
+    </button>
+    <input
+      type="range"
+      id="mini-volume-slider"
+      class="slider mini-volume-slider"
+      min="0"
+      max="1"
+      step="0.01"
+      value="0.7"
+      aria-label="Гучність"
+    />
+  </div>
+
+  <!-- Модальне вікно квесту -->
+  <div class="modal-backdrop" id="quest-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="quest-modal-title">
+      <button type="button" class="modal-close" id="close-quest-btn" aria-label="Закрити">✕</button>
+      <div class="modal-icon" aria-hidden="true">🎅🔐</div>
+      <h3 class="modal-title" id="quest-modal-title">Квест майже готовий!</h3>
+      <p class="modal-text">
+        Тут уже зовсім скоро з’явиться перша загадка нашого новорічного квесту. Залишилось тільки її додати!
+      </p>
+      <button type="button" class="btn-primary" id="quest-ok-btn">Зрозуміло, чекаю ✨</button>
+    </div>
+  </div>
+
+  <!-- HTML5 аудіо -->
+  <audio id="audio-player" preload="metadata" playsinline></audio>
+
+  <script src="app.js"></script>
 </body>
 </html>
