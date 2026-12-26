@@ -2,7 +2,7 @@
 // 1. ГОЛОВНІ НАЛАШТУВАННЯ (змінювати тут)
 // =========================================
 
-// Коли захочеш відкрити квест для Даші — просто заміни false на true:
+// Коли захочеш відкрити квест для Даші — заміни false на true:
 const DASHA_QUEST_OPEN = false;
 
 const TOTAL_LEVELS = 5;
@@ -59,18 +59,18 @@ const LEVELS_CONFIG = [
   },
   {
     id: 3,
-    icon: "🔍",
-    title: "Таємний пошук (Важко)",
+    icon: "🔥",
+    title: "Випробування Діда Мороза (Важко)",
     description:
-      "У зимовому лісі заховалися 3 особливі предмети. Пройди 3 щільні рівні пошуку, поки не вийшов час і не закінчилися сердечка!",
-    meta: ["⏱ 1 хв 15 сек", "❤️ 5 спроб", "🔑 +1 ключ"],
+      "3 складні раунди: знайди літеру «Щ» серед «Ш», відрізни відтінок кульки та встеж за ключем у швидких новорічних наперстках!",
+    meta: ["⏱ 1 хв 30 сек", "❤️ 3 спроби", "🔑 +1 ключ"],
   },
   {
     id: 4,
     icon: "🃏",
     title: "Пам’ять Діда Мороза",
     description:
-      "Перевертай святкові картки та знайди всі 6 однакових пар до завершення таймера. Потрібна уважність і швидка пам’ять!",
+      "На 2 секунди відкриються всі 12 карток — запам’ятай їх і знайди всі 6 святкових пар до закінчення хвилини!",
     meta: ["⏱ 1 хвилина", "6 пар карток", "🔑 +1 ключ"],
   },
   {
@@ -88,7 +88,7 @@ const LEVEL1_CORRECT_ANSWER = "1546 днів";
 const LEVEL1_OPTIONS = ["1541 день", "1546 днів", "1552 дні", "1558 днів"];
 const LEVEL1_TIME_SECONDS = 10 * 60;
 
-// Дані для 2-го рівня (5 легких питань по 60 сек)
+// Дані для 2-го рівня
 const LEVEL2_QUESTIONS = [
   {
     question: "У Діда Мороза було 12 подарунків. 5 він уже залишив під ялинкою. Скільки залишилось у мішку?",
@@ -117,29 +117,14 @@ const LEVEL2_QUESTIONS = [
   },
 ];
 
-// Раунди 3-го рівня (пошук захованого символу)
-const LEVEL3_ROUNDS = [
-  {
-    label: "Серед ялинок заховався кактус!",
-    target: "🌵",
-    fillers: ["🎄", "🌲"],
-    total: 36,
-  },
-  {
-    label: "Серед дзвіночків заховався ключик!",
-    target: "🔑",
-    fillers: ["🔔"],
-    total: 42,
-  },
-  {
-    label: "У новорічному хаосі знайди старовинний ключ!",
-    target: "🗝️",
-    fillers: ["🎄", "🌲", "⛄", "🎁", "❄️", "🔔", "⭐", "🕯️", "🦌", "✨"],
-    total: 48,
-  },
+// Палітри для Раунду 2 (відтінок кульки) на 3-му рівні
+const LEVEL3_BAUBLE_PALETTES = [
+  { base: "hsl(352, 72%, 44%)", diff: "hsl(352, 72%, 53%)" },
+  { base: "hsl(152, 58%, 35%)", diff: "hsl(162, 62%, 43%)" },
+  { base: "hsl(214, 70%, 42%)", diff: "hsl(214, 70%, 51%)" },
 ];
 
-// 3 подарунки у скриньках від Діда Мороза (із власними SVG-ілюстраціями)
+// 3 подарунки у скриньках від Діда Мороза
 const GIFT_DEFINITIONS = [
   {
     id: "dollars",
@@ -312,7 +297,7 @@ const questAlertText = document.getElementById("quest-alert-text");
 const questAlertConfirmBtn = document.getElementById("quest-alert-confirm-btn");
 
 // =========================================
-// 3. ДОПОМІЖНІ ФУНКЦІЇ ДЛЯ МОБІЛЬНИХ
+// 3. ДОПОМІЖНІ ФУНКЦІЇ
 // =========================================
 function updateScrollLock() {
   const locked =
@@ -782,11 +767,10 @@ function renderWishes() {
 // =========================================
 // 8. ВХІД, КВЕСТ НА 5 РІВНІВ ТА 3 СКРИНЬКИ
 // =========================================
-let currentUser = null; // "admin" | "dasha" | null
-let currentQuestView = "login"; // "login" | "wait" | "app"
+let currentUser = null;
+let currentQuestView = "login";
 let alertConfirmHandler = null;
 
-// Реєстр усіх активних таймерів (гарантовано чиститься при виході)
 const activeIntervals = [];
 const activeTimeouts = [];
 
@@ -812,12 +796,12 @@ function clearAllQuestTimers() {
 }
 
 function getStorageKey(user) {
-  return `ny2027_quest_v1_${user}`;
+  return `ny2027_quest_v2_${user}`;
 }
 
 function createDefaultProgress() {
   return {
-    levelStatus: {}, // { 1: "won" | "failed", ... }
+    levelStatus: {},
     giftOrder: shuffleArray(GIFT_DEFINITIONS.map((g) => g.id)),
     chosenChestIndex: null,
     peekAllChests: false,
@@ -1097,10 +1081,8 @@ function renderStageResult({ levelId, won, title, text, retryFn }) {
   if (retryBtn && retryFn) retryBtn.addEventListener("click", retryFn);
 }
 
-// Запуск обраного рівня
 function launchLevel(levelId) {
   if (levelId === 1) {
-    // Спершу показуємо сповіщення про 10 хвилин!
     showAlertNotice({
       icon: "⏳",
       title: "Увага! Час обмежено",
@@ -1167,7 +1149,7 @@ function startLevel1() {
     optionsEl.appendChild(btn);
   });
 
-  function tick() {
+  trackInterval(() => {
     remaining -= 1;
     timerEl.textContent = `⏳ ${formatClock(remaining)}`;
     if (remaining <= 60) timerEl.classList.add("is-danger");
@@ -1182,9 +1164,7 @@ function startLevel1() {
         retryFn: () => launchLevel(1),
       });
     }
-  }
-
-  trackInterval(tick, 1000);
+  }, 1000);
 
   submitBtn.addEventListener("click", () => {
     if (!selected || finished) return;
@@ -1204,7 +1184,7 @@ function startLevel1() {
 }
 
 // =========================================
-// 11. РІВЕНЬ 2 — МАТЕМАТИКА ЛАЙТ (5 ПИТАНЬ, 1 ХВ/ПИТАННЯ)
+// 11. РІВЕНЬ 2 — МАТЕМАТИКА ЛАЙТ (5 ПИТАНЬ)
 // =========================================
 function startLevel2() {
   setAppScreen("stage");
@@ -1311,110 +1291,287 @@ function startLevel2() {
 }
 
 // =========================================
-// 12. РІВЕНЬ 3 — ВАЖКИЙ ПОШУК (3 РАУНДИ, 75 СЕК, 5 СПРОБ)
+// 12. РІВЕНЬ 3 — НОВИЙ ВАЖКИЙ (3 РІЗНІ РАУНДИ)
 // =========================================
 function startLevel3() {
   setAppScreen("stage");
-  let roundIndex = 0;
-  let hearts = 5;
-  let remaining = 75;
-  let transitioning = false;
+  const MAX_HEARTS = 3;
+  let hearts = MAX_HEARTS;
+  let remaining = 90;
   let finished = false;
 
   questStageContent.innerHTML = `
     <div class="stage-panel">
       <div class="stage-top-bar">
         <span class="stage-stat-pill" id="lvl3-round">Раунд 1 / 3</span>
-        <span class="stage-stat-pill" id="lvl3-hearts">❤️❤️❤️❤️❤️</span>
-        <span class="stage-stat-pill is-timer" id="lvl3-timer">⏱ 01:15</span>
+        <span class="stage-stat-pill" id="lvl3-hearts">❤️❤️❤️</span>
+        <span class="stage-stat-pill is-timer" id="lvl3-timer">⏱ 01:30</span>
       </div>
-      <div class="search-target-bar" id="lvl3-target-bar"></div>
-      <div class="search-grid" id="lvl3-grid"></div>
-      <p class="stage-hint" id="lvl3-hint">Шукай уважно — кожна помилка забирає сердечко!</p>
+      <div class="search-target-bar" id="lvl3-banner"></div>
+      <div id="lvl3-board"></div>
+      <p class="stage-hint" id="lvl3-hint"></p>
     </div>
   `;
 
   const roundEl = document.getElementById("lvl3-round");
   const heartsEl = document.getElementById("lvl3-hearts");
   const timerEl = document.getElementById("lvl3-timer");
-  const targetBar = document.getElementById("lvl3-target-bar");
-  const gridEl = document.getElementById("lvl3-grid");
+  const bannerEl = document.getElementById("lvl3-banner");
+  const boardEl = document.getElementById("lvl3-board");
   const hintEl = document.getElementById("lvl3-hint");
 
   function updateHearts() {
-    heartsEl.textContent = "❤️".repeat(Math.max(0, hearts)) + "🖤".repeat(Math.max(0, 5 - hearts));
+    heartsEl.textContent =
+      "❤️".repeat(Math.max(0, hearts)) + "🖤".repeat(Math.max(0, MAX_HEARTS - hearts));
   }
 
-  function renderRound() {
-    transitioning = false;
-    const round = LEVEL3_ROUNDS[roundIndex];
-    roundEl.textContent = `Раунд ${roundIndex + 1} / ${LEVEL3_ROUNDS.length}`;
-    targetBar.innerHTML = `${round.label} Знайди: <span class="search-target-emoji">${round.target}</span>`;
-    gridEl.innerHTML = "";
+  function loseHeart(onFailDelay = 350) {
+    hearts -= 1;
+    updateHearts();
+    if (hearts <= 0) {
+      finished = true;
+      trackTimeout(() => {
+        renderStageResult({
+          levelId: 3,
+          won: false,
+          title: "Усі 3 спроби згоріли! 🔥",
+          text: "Цей рівень справді жорсткий! Зберись із духом і спробуй ще раз.",
+          retryFn: startLevel3,
+        });
+      }, onFailDelay);
+      return true;
+    }
+    return false;
+  }
 
-    const targetPos = Math.floor(Math.random() * round.total);
+  // Раунд 1: 42 літери — знайти єдину «Щ» серед «Ш»
+  function showRound1() {
+    let advancing = false;
+    roundEl.textContent = "Раунд 1 / 3 · Літери";
+    bannerEl.textContent = "Знайди одну літеру «Щ» серед «Ш»!";
+    hintEl.textContent = "Дивись на кожен рядок уважно — помилка забирає сердечко.";
 
-    for (let i = 0; i < round.total; i += 1) {
+    const total = 42;
+    const targetPos = Math.floor(Math.random() * total);
+    const grid = document.createElement("div");
+    grid.className = "symbol-grid";
+
+    for (let i = 0; i < total; i += 1) {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "search-tile";
+      btn.className = "symbol-tile";
       const isTarget = i === targetPos;
-      btn.textContent = isTarget
-        ? round.target
-        : round.fillers[Math.floor(Math.random() * round.fillers.length)];
-
-      btn.setAttribute("aria-label", isTarget ? "Схований предмет" : "Декоративний елемент");
+      btn.textContent = isTarget ? "Щ" : "Ш";
 
       btn.addEventListener("click", (e) => {
-        if (transitioning || finished) return;
-
+        if (finished || advancing) return;
         if (isTarget) {
-          transitioning = true;
+          advancing = true;
           btn.classList.add("is-found");
           const rect = btn.getBoundingClientRect();
           spawnSparkles(e.clientX || rect.left + rect.width / 2, e.clientY || rect.top + rect.height / 2, 10);
-          hintEl.textContent = "Є! Знайдено! ✨";
-
-          trackTimeout(() => {
-            roundIndex += 1;
-            if (roundIndex >= LEVEL3_ROUNDS.length) {
-              finished = true;
-              renderStageResult({
-                levelId: 3,
-                won: true,
-                title: "Очі як у орла! 🔍",
-                text: "Ти знайшла всі 3 заховані предмети у зимовому лісі та заслужила складний ключ Миколая!",
-              });
-            } else {
-              hintEl.textContent = "Наступний раунд ще хитріший!";
-              renderRound();
-            }
-          }, 600);
+          hintEl.textContent = "Знайшла! Переходимо до раунду з кольором! ✨";
+          trackTimeout(showRound2, 600);
         } else {
-          hearts -= 1;
-          updateHearts();
           btn.classList.remove("is-wrong");
           void btn.offsetWidth;
           btn.classList.add("is-wrong");
-          hintEl.textContent = hearts > 0 ? "Не те! Спробуй пошукати ще." : "Сердечка закінчились!";
-
-          if (hearts <= 0) {
-            finished = true;
-            trackTimeout(() => {
-              renderStageResult({
-                levelId: 3,
-                won: false,
-                title: "Усі спроби використано!",
-                text: "Не страшно — цей рівень справді непростий. Перепочинь і спробуй ще раз!",
-                retryFn: startLevel3,
-              });
-            }, 350);
+          if (!loseHeart()) {
+            hintEl.textContent = "Мимо! Це «Ш», шукай хвостик унизу.";
           }
         }
       });
 
-      gridEl.appendChild(btn);
+      grid.appendChild(btn);
     }
+
+    boardEl.innerHTML = "";
+    boardEl.appendChild(grid);
+  }
+
+  // Раунд 2: 36 ялинкових кульок — знайти єдину з іншим відтінком
+  function showRound2() {
+    let advancing = false;
+    roundEl.textContent = "Раунд 2 / 3 · Відтінок";
+    bannerEl.textContent = "Знайди єдину кульку, яка відрізняється за відтінком!";
+    hintEl.textContent = "Придивись до всіх 36 кульок — одна з них трохи іншого кольору.";
+
+    const palette =
+      LEVEL3_BAUBLE_PALETTES[Math.floor(Math.random() * LEVEL3_BAUBLE_PALETTES.length)];
+    const total = 36;
+    const targetPos = Math.floor(Math.random() * total);
+    const grid = document.createElement("div");
+    grid.className = "bauble-grid";
+
+    for (let i = 0; i < total; i += 1) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "bauble-tile";
+      btn.setAttribute("aria-label", "Новорічна кулька");
+      const isTarget = i === targetPos;
+      btn.style.backgroundColor = isTarget ? palette.diff : palette.base;
+
+      btn.addEventListener("click", (e) => {
+        if (finished || advancing) return;
+        if (isTarget) {
+          advancing = true;
+          btn.classList.add("is-found");
+          const rect = btn.getBoundingClientRect();
+          spawnSparkles(e.clientX || rect.left + rect.width / 2, e.clientY || rect.top + rect.height / 2, 10);
+          hintEl.textContent = "Оце зір! Попереду фінальний раунд — наперстки! 🎁";
+          trackTimeout(showRound3, 700);
+        } else {
+          btn.classList.remove("is-wrong");
+          void btn.offsetWidth;
+          btn.classList.add("is-wrong");
+          if (!loseHeart()) {
+            hintEl.textContent = "Не та кулька! Шукай уважніше.";
+          }
+        }
+      });
+
+      grid.appendChild(btn);
+    }
+
+    boardEl.innerHTML = "";
+    boardEl.appendChild(grid);
+  }
+
+  // Раунд 3: Новорічні наперстки — 5 коробок, 12 швидких перемішувань
+  function showRound3() {
+    roundEl.textContent = "Раунд 3 / 3 · Наперстки";
+    bannerEl.textContent = "Запам’ятай, у якій коробці сховався ключ!";
+    hintEl.textContent = "Не відводь очей від коробки з ключем під час перемішування!";
+
+    const arena = document.createElement("div");
+    arena.className = "cups-arena";
+
+    const COUNT = 5;
+    const TOTAL_SWAPS = 12;
+    const keyBoxId = Math.floor(Math.random() * COUNT);
+    let canPick = false;
+    let lastPairKey = "";
+
+    const slotLeft = (slot) => `${slot * 20 + 1}%`;
+
+    const boxes = [];
+    for (let id = 0; id < COUNT; id += 1) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cup-box";
+      btn.style.left = slotLeft(id);
+      btn.style.top = "48px";
+      btn.style.zIndex = "2";
+      btn.disabled = true;
+      btn.setAttribute("aria-label", "Новорічна коробка");
+
+      if (id === keyBoxId) {
+        btn.textContent = "🔑";
+        btn.classList.add("is-open");
+      } else {
+        btn.textContent = "🎁";
+      }
+
+      btn.addEventListener("click", (e) => {
+        if (!canPick || finished) return;
+        canPick = false;
+        boxes.forEach((b) => {
+          b.el.disabled = true;
+        });
+
+        if (id === keyBoxId) {
+          btn.textContent = "🔑";
+          btn.classList.remove("is-open");
+          btn.classList.add("is-win");
+          const rect = btn.getBoundingClientRect();
+          spawnSparkles(e.clientX || rect.left + rect.width / 2, e.clientY || rect.top + rect.height / 2, 16);
+          hintEl.textContent = "Неможливо круто! Ти встежила за ключем! 🔑";
+          finished = true;
+          trackTimeout(() => {
+            renderStageResult({
+              levelId: 3,
+              won: true,
+              title: "Ти пройшла найважчий рівень! 🔥",
+              text: "Літери, відтінки й швидкі наперстки — ти впоралась з усім! Цей ключ Миколая на 100% твій!",
+            });
+          }, 700);
+        } else {
+          btn.textContent = "❌";
+          btn.classList.add("is-miss");
+          const realBox = boxes[keyBoxId];
+          realBox.el.textContent = "🔑";
+          realBox.el.classList.add("is-open");
+
+          const dead = loseHeart(1050);
+          if (!dead) {
+            hintEl.textContent = "Ой, ключ був не там! Дивись уважніше — перемішую ще раз!";
+            trackTimeout(showRound3, 1250);
+          }
+        }
+      });
+
+      boxes.push({ id, slot: id, el: btn });
+      arena.appendChild(btn);
+    }
+
+    boardEl.innerHTML = "";
+    boardEl.appendChild(arena);
+
+    let swapsDone = 0;
+
+    function runSwap() {
+      if (finished) return;
+      if (swapsDone >= TOTAL_SWAPS) {
+        canPick = true;
+        boxes.forEach((b) => {
+          b.el.disabled = false;
+        });
+        bannerEl.textContent = "Де опинився ключ? Натискай на коробку!";
+        hintEl.textContent = "Одна точна спроба — обирай!";
+        return;
+      }
+
+      let a = Math.random() < 0.6 ? keyBoxId : Math.floor(Math.random() * COUNT);
+      let b = Math.floor(Math.random() * COUNT);
+      while (b === a || `${Math.min(a, b)}_${Math.max(a, b)}` === lastPairKey) {
+        b = Math.floor(Math.random() * COUNT);
+      }
+      lastPairKey = `${Math.min(a, b)}_${Math.max(a, b)}`;
+
+      const boxA = boxes[a];
+      const boxB = boxes[b];
+      const oldSlotA = boxA.slot;
+      boxA.slot = boxB.slot;
+      boxB.slot = oldSlotA;
+
+      boxA.el.style.zIndex = "4";
+      boxB.el.style.zIndex = "1";
+      boxA.el.style.top = "10px";
+      boxB.el.style.top = "86px";
+      boxA.el.style.left = slotLeft(boxA.slot);
+      boxB.el.style.left = slotLeft(boxB.slot);
+
+      swapsDone += 1;
+
+      trackTimeout(() => {
+        if (finished) return;
+        boxA.el.style.top = "48px";
+        boxB.el.style.top = "48px";
+        boxA.el.style.zIndex = "2";
+        boxB.el.style.zIndex = "2";
+      }, 155);
+
+      trackTimeout(runSwap, 345);
+    }
+
+    // Через 1.4 сек ховаємо ключ і починаємо перемішування
+    trackTimeout(() => {
+      if (finished) return;
+      boxes[keyBoxId].el.textContent = "🎁";
+      boxes[keyBoxId].el.classList.remove("is-open");
+      bannerEl.textContent = "Стеж очима! Коробки перемішуються...";
+      trackTimeout(runSwap, 380);
+    }, 1400);
   }
 
   trackInterval(() => {
@@ -1429,18 +1586,18 @@ function startLevel3() {
         levelId: 3,
         won: false,
         title: "Час вийшов!",
-        text: "Зимовий ліс виявився надто густим цього разу. Спробуй ще раз!",
+        text: "Не вистачило зовсім трохи часу на 3 важких раундах. Спробуй ще раз!",
         retryFn: startLevel3,
       });
     }
   }, 1000);
 
   updateHearts();
-  renderRound();
+  showRound1();
 }
 
 // =========================================
-// 13. РІВЕНЬ 4 — ПАМ’ЯТЬ ДІДА МОРОЗА (6 ПАР, 60 СЕК)
+// 13. РІВЕНЬ 4 — ПАМ’ЯТЬ ДІДА МОРОЗА (ПЕРЕРОБЛЕНО, 100% РОБОЧИЙ)
 // =========================================
 function startLevel4() {
   setAppScreen("stage");
@@ -1449,54 +1606,63 @@ function startLevel4() {
 
   let remaining = 60;
   let matchedPairs = 0;
+  let moves = 0;
   let flipped = [];
-  let lockBoard = false;
+  let lockBoard = true;
   let finished = false;
+  let timerStarted = false;
 
   questStageContent.innerHTML = `
     <div class="stage-panel">
       <div class="stage-top-bar">
         <span class="stage-stat-pill" id="lvl4-pairs">Пари: 0 / 6</span>
+        <span class="stage-stat-pill" id="lvl4-moves">Ходи: 0</span>
         <span class="stage-stat-pill is-timer" id="lvl4-timer">⏱ 01:00</span>
       </div>
       <h3 class="stage-title">Знайди всі новорічні пари</h3>
       <div class="memory-grid" id="lvl4-grid"></div>
-      <p class="stage-hint">Відкривай по 2 картки та запам’ятовуй їх розташування!</p>
+      <p class="stage-hint" id="lvl4-hint">Запам’ятовуй картки! Починаємо через 2 сек...</p>
     </div>
   `;
 
   const pairsEl = document.getElementById("lvl4-pairs");
+  const movesEl = document.getElementById("lvl4-moves");
   const timerEl = document.getElementById("lvl4-timer");
   const gridEl = document.getElementById("lvl4-grid");
+  const hintEl = document.getElementById("lvl4-hint");
+
+  const cardButtons = [];
 
   deck.forEach((icon) => {
     const card = document.createElement("button");
     card.type = "button";
-    card.className = "mem-card";
+    card.className = "mem-card is-open";
+    card.textContent = icon;
     card.dataset.icon = icon;
-    card.setAttribute("aria-label", "Закрита святкова картка");
-    card.innerHTML = `
-      <span class="mem-inner">
-        <span class="mem-face mem-front">❄️</span>
-        <span class="mem-face mem-back">${icon}</span>
-      </span>
-    `;
+    card.setAttribute("aria-label", "Святкова картка");
 
     card.addEventListener("click", (e) => {
       if (lockBoard || finished) return;
-      if (card.classList.contains("is-flipped") || card.classList.contains("is-matched")) return;
+      if (card.classList.contains("is-open") || card.classList.contains("is-matched")) return;
 
-      card.classList.add("is-flipped");
+      card.classList.add("is-open");
+      card.textContent = icon;
       flipped.push(card);
 
       if (flipped.length === 2) {
+        moves += 1;
+        movesEl.textContent = `Ходи: ${moves}`;
         const [first, second] = flipped;
+
         if (first.dataset.icon === second.dataset.icon) {
+          first.classList.remove("is-open");
+          second.classList.remove("is-open");
           first.classList.add("is-matched");
           second.classList.add("is-matched");
           flipped = [];
           matchedPairs += 1;
           pairsEl.textContent = `Пари: ${matchedPairs} / 6`;
+
           const rect = second.getBoundingClientRect();
           spawnSparkles(e.clientX || rect.left + rect.width / 2, e.clientY || rect.top + rect.height / 2, 6);
 
@@ -1507,46 +1673,68 @@ function startLevel4() {
                 levelId: 4,
                 won: true,
                 title: "Блискуча пам’ять! 🃏",
-                text: "Усі 6 новорічних пар знайдено! Ще один ключ Миколая летить до твоєї колекції!",
+                text: `Усі 6 пар знайдено за ${moves} ходів! Ключ Миколая вже у твоїй колекції!`,
               });
-            }, 350);
+            }, 400);
           }
         } else {
           lockBoard = true;
           trackTimeout(() => {
-            first.classList.remove("is-flipped");
-            second.classList.remove("is-flipped");
+            first.classList.remove("is-open");
+            second.classList.remove("is-open");
+            first.textContent = "❄️";
+            second.textContent = "❄️";
             flipped = [];
             lockBoard = false;
-          }, 620);
+          }, 650);
         }
       }
     });
 
+    cardButtons.push(card);
     gridEl.appendChild(card);
   });
 
-  trackInterval(() => {
+  // 2-секундний старт із показом усіх карток
+  trackTimeout(() => {
     if (finished) return;
-    remaining -= 1;
-    timerEl.textContent = `⏱ ${formatClock(remaining)}`;
-    if (remaining <= 10) timerEl.classList.add("is-danger");
-
-    if (remaining <= 0) {
-      finished = true;
-      renderStageResult({
-        levelId: 4,
-        won: false,
-        title: "Час вийшов!",
-        text: `Вдалося знайти ${matchedPairs} із 6 пар. Ще одна спроба — і точно вийде!`,
-        retryFn: startLevel4,
-      });
-    }
+    hintEl.textContent = "Запам’ятовуй картки! Починаємо через 1 сек...";
   }, 1000);
+
+  trackTimeout(() => {
+    if (finished) return;
+    cardButtons.forEach((c) => {
+      c.classList.remove("is-open");
+      c.textContent = "❄️";
+    });
+    lockBoard = false;
+    hintEl.textContent = "Відкривай по 2 картки та збирай однакові пари!";
+
+    if (!timerStarted) {
+      timerStarted = true;
+      trackInterval(() => {
+        if (finished) return;
+        remaining -= 1;
+        timerEl.textContent = `⏱ ${formatClock(remaining)}`;
+        if (remaining <= 10) timerEl.classList.add("is-danger");
+
+        if (remaining <= 0) {
+          finished = true;
+          renderStageResult({
+            levelId: 4,
+            won: false,
+            title: "Час вийшов!",
+            text: `Вдалося знайти ${matchedPairs} із 6 пар. Ще одна спроба — і точно вийде!`,
+            retryFn: startLevel4,
+          });
+        }
+      }, 1000);
+    }
+  }, 2000);
 }
 
 // =========================================
-// 14. РІВЕНЬ 5 — СПІЙМАЙ ПОДАРУНКИ (30 СЕК, ЦІЛЬ 12)
+// 14. РІВЕНЬ 5 — СПІЙМАЙ ПОДАРУНКИ
 // =========================================
 function startLevel5() {
   setAppScreen("stage");
@@ -1557,7 +1745,6 @@ function startLevel5() {
   let finished = false;
   let spawnCounter = 0;
 
-  // Стан кожної з 9 клітинок
   const cellsState = Array.from({ length: 9 }, () => ({ type: null, token: 0 }));
 
   questStageContent.innerHTML = `

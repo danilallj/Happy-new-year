@@ -16,7 +16,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body class="no-scroll">
   <!-- Декоративний сніг та новорічні смайлики на фоні -->
@@ -26,7 +26,7 @@
   <!-- Святкова гірлянда зверху -->
   <div class="garland" id="garland" aria-hidden="true"></div>
 
-  <!-- Стартовий екран (дозволяє музиці одразу стартувати на телефоні) -->
+  <!-- Стартовий екран (дозволяє музиці одразу стартувати на телефоні й ПК) -->
   <div class="splash-overlay" id="splash-overlay">
     <div class="splash-card">
       <div class="splash-badge">✨ Новорічний сюрприз · 2027</div>
@@ -264,7 +264,7 @@
         </button>
       </div>
 
-      <!-- Екран 3: Повноцінний квест (ранній доступ admin / або Dasha після запуску) -->
+      <!-- Екран 3: Повноцінний квест -->
       <div id="quest-app-view" class="quest-app-view" hidden>
         <!-- Липка верхня панель із балансом ключів -->
         <div class="quest-hud">
@@ -286,9 +286,8 @@
         </div>
 
         <div class="quest-body">
-          <!-- Підекран А: Список 5 рівнів + картка подарунка від Діда Мороза -->
+          <!-- Підекран А: Список 5 рівнів + подарунок від Діда Мороза -->
           <div id="quest-hub-screen">
-            <!-- Блок подарунка від Діда Мороза -->
             <section class="gift-unlock-card" id="quest-gift-card">
               <div class="gift-unlock-head">
                 <span class="gift-unlock-icon" id="quest-gift-icon" aria-hidden="true">🔒🎅</span>
@@ -351,7 +350,7 @@
     </div>
   </div>
 
-  <!-- Святкове сповіщення (наприклад, попередження про 10 хвилин на 1-му рівні) -->
+  <!-- Святкове сповіщення перед 1-м рівнем -->
   <div class="alert-overlay" id="quest-alert-overlay" hidden>
     <div class="alert-card" role="alertdialog" aria-modal="true" aria-labelledby="quest-alert-title">
       <div class="alert-icon" id="quest-alert-icon" aria-hidden="true">⏳</div>
@@ -368,6 +367,6 @@
   <!-- HTML5 аудіо -->
   <audio id="audio-player" preload="metadata" playsinline></audio>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
