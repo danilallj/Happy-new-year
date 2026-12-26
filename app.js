@@ -1,6 +1,18 @@
 // =========================================
-// 1. НАЛАШТУВАННЯ (легко редагувати тут)
+// 1. ГОЛОВНІ НАЛАШТУВАННЯ (змінювати тут)
 // =========================================
+
+// Коли захочеш відкрити квест для Даші — просто заміни false на true:
+const DASHA_QUEST_OPEN = false;
+
+const TOTAL_LEVELS = 5;
+const REQUIRED_KEYS_FOR_GIFT = 3;
+
+const QUEST_ACCOUNTS = {
+  admin: { password: "admin", role: "admin" },
+  dasha: { password: "Dasha", role: "dasha" },
+};
+
 const TRACKS = [
   {
     title: "Трек 1 — Новорічний настрій",
@@ -26,6 +38,181 @@ const WISHES = [
 ];
 
 const BG_EMOJIS = ["❄️", "🎄", "✨", "🎁", "⭐", "🔔", "💖", "🥂"];
+
+// Опис 5 рівнів квесту
+const LEVELS_CONFIG = [
+  {
+    id: 1,
+    icon: "💕",
+    title: "Скільки днів ми разом?",
+    description:
+      "Перше випробування — про нашу історію! Порахуй, скільки днів ми разом. Варіанти дуже близькі, тож подумай уважно.",
+    meta: ["⏳ 10 хвилин", "🧠 Вибір відповіді", "🔑 +1 ключ"],
+  },
+  {
+    id: 2,
+    icon: "🧮",
+    title: "Новорічна математика (Лайт)",
+    description:
+      "Легкий і швидкий бліц із 5 святкових задачок! На кожне питання є 1 хвилина. Дай хоча б 3 правильні відповіді — і ключ твій.",
+    meta: ["⏱ 1 хв / питання", "5 міні-питань", "🔑 +1 ключ"],
+  },
+  {
+    id: 3,
+    icon: "🔍",
+    title: "Таємний пошук (Важко)",
+    description:
+      "У зимовому лісі заховалися 3 особливі предмети. Пройди 3 щільні рівні пошуку, поки не вийшов час і не закінчилися сердечка!",
+    meta: ["⏱ 1 хв 15 сек", "❤️ 5 спроб", "🔑 +1 ключ"],
+  },
+  {
+    id: 4,
+    icon: "🃏",
+    title: "Пам’ять Діда Мороза",
+    description:
+      "Перевертай святкові картки та знайди всі 6 однакових пар до завершення таймера. Потрібна уважність і швидка пам’ять!",
+    meta: ["⏱ 1 хвилина", "6 пар карток", "🔑 +1 ключ"],
+  },
+  {
+    id: 5,
+    icon: "🎁",
+    title: "Спіймай подарунки",
+    description:
+      "Фінальна аркада! Натискай на подарунки (+1) та сердечка (+2), але не зачепи бомби. Збери 12 очок за 30 секунд!",
+    meta: ["⏱ 30 секунд", "🎯 Ціль: 12 очок", "🔑 +1 ключ"],
+  },
+];
+
+// Дані для 1-го рівня
+const LEVEL1_CORRECT_ANSWER = "1546 днів";
+const LEVEL1_OPTIONS = ["1541 день", "1546 днів", "1552 дні", "1558 днів"];
+const LEVEL1_TIME_SECONDS = 10 * 60;
+
+// Дані для 2-го рівня (5 легких питань по 60 сек)
+const LEVEL2_QUESTIONS = [
+  {
+    question: "У Діда Мороза було 12 подарунків. 5 він уже залишив під ялинкою. Скільки залишилось у мішку?",
+    options: ["6", "7", "8", "5"],
+    correctIndex: 1,
+  },
+  {
+    question: "На ялинці висить 3 гірлянди. На кожній — по 10 лампочок. Скільки всього лампочок світиться?",
+    options: ["13", "20", "30", "33"],
+    correctIndex: 2,
+  },
+  {
+    question: "Ми купили 2 кг мандаринів. В одному кілограмі рівно 8 мандаринів. Скільки всього штук?",
+    options: ["10", "14", "16", "18"],
+    correctIndex: 2,
+  },
+  {
+    question: "На годиннику 23:45. Скільки хвилин залишилось до Нового року (00:00)?",
+    options: ["10 хв", "15 хв", "20 хв", "25 хв"],
+    correctIndex: 1,
+  },
+  {
+    question: "Під ялинкою стоять 4 коробки, у кожній по 3 цукерки. Скільки всього цукерок?",
+    options: ["7", "9", "12", "15"],
+    correctIndex: 2,
+  },
+];
+
+// Раунди 3-го рівня (пошук захованого символу)
+const LEVEL3_ROUNDS = [
+  {
+    label: "Серед ялинок заховався кактус!",
+    target: "🌵",
+    fillers: ["🎄", "🌲"],
+    total: 36,
+  },
+  {
+    label: "Серед дзвіночків заховався ключик!",
+    target: "🔑",
+    fillers: ["🔔"],
+    total: 42,
+  },
+  {
+    label: "У новорічному хаосі знайди старовинний ключ!",
+    target: "🗝️",
+    fillers: ["🎄", "🌲", "⛄", "🎁", "❄️", "🔔", "⭐", "🕯️", "🦌", "✨"],
+    total: 48,
+  },
+];
+
+// 3 подарунки у скриньках від Діда Мороза (із власними SVG-ілюстраціями)
+const GIFT_DEFINITIONS = [
+  {
+    id: "dollars",
+    title: "100 доларів ($100)",
+    subtitle: "На що завгодно, що зробить тебе щасливою!",
+    svg: `
+      <svg class="gift-svg" viewBox="0 0 180 96" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Купюра 100 доларів">
+        <defs>
+          <linearGradient id="billGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#2e6f4f"/>
+            <stop offset="50%" stop-color="#439669"/>
+            <stop offset="100%" stop-color="#1f543b"/>
+          </linearGradient>
+        </defs>
+        <rect x="3" y="4" width="174" height="88" rx="12" fill="url(#billGrad)" stroke="#ffe28a" stroke-width="3"/>
+        <rect x="11" y="12" width="158" height="72" rx="7" fill="none" stroke="#c8f2d8" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <circle cx="90" cy="48" r="27" fill="#18422e" stroke="#ffe28a" stroke-width="2"/>
+        <text x="90" y="56" text-anchor="middle" fill="#ffe28a" font-family="Montserrat, Arial, sans-serif" font-size="23" font-weight="800">$100</text>
+        <text x="27" y="30" text-anchor="middle" fill="#d9fae5" font-family="Montserrat, Arial, sans-serif" font-size="11" font-weight="700">100</text>
+        <text x="153" y="30" text-anchor="middle" fill="#d9fae5" font-family="Montserrat, Arial, sans-serif" font-size="11" font-weight="700">100</text>
+        <text x="27" y="75" text-anchor="middle" fill="#d9fae5" font-family="Montserrat, Arial, sans-serif" font-size="11" font-weight="700">100</text>
+        <text x="153" y="75" text-anchor="middle" fill="#d9fae5" font-family="Montserrat, Arial, sans-serif" font-size="11" font-weight="700">100</text>
+      </svg>
+    `,
+  },
+  {
+    id: "jewelry",
+    title: "Ювелірна прикраса",
+    subtitle: "Особливий блискучий подарунок саме для тебе ✨",
+    svg: `
+      <svg class="gift-svg" viewBox="0 0 140 110" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ювелірна прикраса з діамантом">
+        <defs>
+          <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fff0a6"/>
+            <stop offset="50%" stop-color="#f6c453"/>
+            <stop offset="100%" stop-color="#b87e1b"/>
+          </linearGradient>
+          <linearGradient id="gemGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#e8fbff"/>
+            <stop offset="55%" stop-color="#7ce3ff"/>
+            <stop offset="100%" stop-color="#2ea3d6"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="70" cy="70" rx="30" ry="26" fill="none" stroke="url(#ringGrad)" stroke-width="10"/>
+        <ellipse cx="70" cy="70" rx="25" ry="21" fill="none" stroke="#fff7d1" stroke-width="1.4" opacity="0.7"/>
+        <polygon points="70,12 91,27 79,45 61,45 49,27" fill="url(#gemGrad)" stroke="#ffffff" stroke-width="1.8"/>
+        <polygon points="70,12 79,27 70,45 61,27" fill="#ffffff" opacity="0.35"/>
+        <path d="M27 26 L30 18 L33 26 L41 29 L33 32 L30 40 L27 32 L19 29 Z" fill="#ffe28a"/>
+        <path d="M107 19 L109 14 L111 19 L116 21 L111 23 L109 28 L107 23 L102 21 Z" fill="#e8fbff"/>
+      </svg>
+    `,
+  },
+  {
+    id: "yesday",
+    title: "Цілий день кажу Даші «Да»",
+    subtitle: "Офіційний новорічний сертифікат на всі твої бажання! 💖",
+    svg: `
+      <svg class="gift-svg" viewBox="0 0 180 96" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Сертифікат цілий день кажу Даші Да">
+        <defs>
+          <linearGradient id="vipGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#d63858"/>
+            <stop offset="50%" stop-color="#b52348"/>
+            <stop offset="100%" stop-color="#691c3a"/>
+          </linearGradient>
+        </defs>
+        <path d="M14 6 H166 A8 8 0 0 1 174 14 V36 A12 12 0 0 0 174 60 V82 A8 8 0 0 1 166 90 H14 A8 8 0 0 1 6 82 V60 A12 12 0 0 0 6 36 V14 A8 8 0 0 1 14 6 Z" fill="url(#vipGrad)" stroke="#ffe28a" stroke-width="3"/>
+        <text x="90" y="34" text-anchor="middle" fill="#ffe28a" font-family="Montserrat, Arial, sans-serif" font-size="11" font-weight="700" letter-spacing="1.4">VIP СЕРТИФІКАТ</text>
+        <text x="90" y="61" text-anchor="middle" fill="#fff8eb" font-family="Montserrat, Arial, sans-serif" font-size="23" font-weight="800">ДА! 💖</text>
+        <text x="90" y="79" text-anchor="middle" fill="#ffd9e2" font-family="Montserrat, Arial, sans-serif" font-size="10.5" font-weight="600">ЦІЛИЙ ДЕНЬ НА ВСЕ</text>
+      </svg>
+    `,
+  },
+];
 
 // =========================================
 // 2. ЕЛЕМЕНТИ СТОРІНКИ
@@ -72,17 +259,66 @@ const miniVolumeSlider = document.getElementById("mini-volume-slider");
 
 const wishesGrid = document.getElementById("wishes-grid");
 
+// Елементи квесту
+const questHomeKeys = document.getElementById("quest-home-keys");
+const questHomeKeysCount = document.getElementById("quest-home-keys-count");
 const openQuestBtn = document.getElementById("open-quest-btn");
 const questModal = document.getElementById("quest-modal");
 const closeQuestBtn = document.getElementById("close-quest-btn");
-const questOkBtn = document.getElementById("quest-ok-btn");
+
+const questLoginView = document.getElementById("quest-login-view");
+const questWaitView = document.getElementById("quest-wait-view");
+const questAppView = document.getElementById("quest-app-view");
+
+const questLoginForm = document.getElementById("quest-login-form");
+const questLoginInput = document.getElementById("quest-login-input");
+const questPasswordInput = document.getElementById("quest-password-input");
+const questTogglePassBtn = document.getElementById("quest-toggle-pass");
+const questAuthError = document.getElementById("quest-auth-error");
+
+const questWaitOkBtn = document.getElementById("quest-wait-ok-btn");
+const questWaitLogoutBtn = document.getElementById("quest-wait-logout-btn");
+
+const questHudBackBtn = document.getElementById("quest-hud-back-btn");
+const questHudKeys = document.getElementById("quest-hud-keys");
+const questHudCloseBtn = document.getElementById("quest-hud-close-btn");
+const questHudRole = document.getElementById("quest-hud-role");
+const questHudLogoutBtn = document.getElementById("quest-hud-logout-btn");
+
+const questHubScreen = document.getElementById("quest-hub-screen");
+const questGiftCard = document.getElementById("quest-gift-card");
+const questGiftIcon = document.getElementById("quest-gift-icon");
+const questGiftTitle = document.getElementById("quest-gift-title");
+const questGiftDesc = document.getElementById("quest-gift-desc");
+const questGiftBar = document.getElementById("quest-gift-bar");
+const questGiftProgressText = document.getElementById("quest-gift-progress-text");
+const questOpenGiftBtn = document.getElementById("quest-open-gift-btn");
+const questLevelsList = document.getElementById("quest-levels-list");
+const questResetBtn = document.getElementById("quest-reset-btn");
+
+const questStageScreen = document.getElementById("quest-stage-screen");
+const questStageContent = document.getElementById("quest-stage-content");
+
+const questGiftScreen = document.getElementById("quest-gift-screen");
+const questGiftStatusText = document.getElementById("quest-gift-status-text");
+const questChestsGrid = document.getElementById("quest-chests-grid");
+const questPeekBtn = document.getElementById("quest-peek-btn");
+const questGiftBackBtn = document.getElementById("quest-gift-back-btn");
+
+const questAlertOverlay = document.getElementById("quest-alert-overlay");
+const questAlertIcon = document.getElementById("quest-alert-icon");
+const questAlertTitle = document.getElementById("quest-alert-title");
+const questAlertText = document.getElementById("quest-alert-text");
+const questAlertConfirmBtn = document.getElementById("quest-alert-confirm-btn");
 
 // =========================================
 // 3. ДОПОМІЖНІ ФУНКЦІЇ ДЛЯ МОБІЛЬНИХ
 // =========================================
 function updateScrollLock() {
   const locked =
-    !splashOverlay.classList.contains("is-hidden") || !questModal.hidden;
+    !splashOverlay.classList.contains("is-hidden") ||
+    !questModal.hidden ||
+    !questAlertOverlay.hidden;
   document.documentElement.classList.toggle("no-scroll", locked);
   document.body.classList.toggle("no-scroll", locked);
 }
@@ -107,6 +343,45 @@ if (iosVolumeLocked) {
 function setSliderProgress(el, percent) {
   const safe = Math.max(0, Math.min(100, percent));
   el.style.setProperty("--progress", `${safe}%`);
+}
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function formatClock(totalSeconds) {
+  const s = Math.max(0, Math.ceil(totalSeconds));
+  const mins = Math.floor(s / 60);
+  const secs = s % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+function pluralKeys(n) {
+  if (n === 1) return "ключ";
+  if (n >= 2 && n <= 4) return "ключі";
+  return "ключів";
+}
+
+function spawnSparkles(x, y, count = 10) {
+  const icons = ["✨", "💖", "❄️", "⭐", "🔑"];
+  for (let i = 0; i < count; i += 1) {
+    const el = document.createElement("span");
+    el.className = "sparkle";
+    el.textContent = icons[i % icons.length];
+    const angle = (Math.PI * 2 * i) / count;
+    const distance = 36 + Math.random() * 44;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    el.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
+    el.style.setProperty("--dy", `${Math.sin(angle) * distance}px`);
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 900);
+  }
 }
 
 // =========================================
@@ -184,7 +459,6 @@ function startSnowfall() {
     snowCanvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Не перезапускаємо сніг при приховуванні адресного рядка на телефоні
     if (Math.abs(newWidth - lastInitWidth) > 20 || flakes.length === 0) {
       lastInitWidth = newWidth;
       createFlakes();
@@ -394,7 +668,6 @@ function togglePlayPause() {
   }
 }
 
-// Події аудіо
 audio.addEventListener("play", () => {
   playerStatus.textContent = "";
   updatePlayUI(true);
@@ -426,7 +699,6 @@ audio.addEventListener("error", () => {
   updatePlayUI(false);
 });
 
-// Події кнопок і повзунків
 playPauseBtn.addEventListener("click", togglePlayPause);
 miniPlayBtn.addEventListener("click", togglePlayPause);
 prevBtn.addEventListener("click", () => loadTrack(currentTrackIndex - 1, true));
@@ -462,7 +734,6 @@ seekBar.addEventListener("blur", () => {
   isSeeking = false;
 });
 
-// Стартовий екран
 function closeSplash(withMusic) {
   splashOverlay.classList.add("is-hidden");
   miniPlayer.classList.add("is-visible");
@@ -479,23 +750,6 @@ startMutedBtn.addEventListener("click", () => closeSplash(false));
 // =========================================
 // 7. КУЛЬКИ-ПОБАЖАННЯ
 // =========================================
-function spawnSparkles(x, y) {
-  const icons = ["✨", "💖", "❄️", "⭐"];
-  for (let i = 0; i < 8; i += 1) {
-    const el = document.createElement("span");
-    el.className = "sparkle";
-    el.textContent = icons[i % icons.length];
-    const angle = (Math.PI * 2 * i) / 8;
-    const distance = 32 + Math.random() * 32;
-    el.style.left = `${x}px`;
-    el.style.top = `${y}px`;
-    el.style.setProperty("--dx", `${Math.cos(angle) * distance}px`);
-    el.style.setProperty("--dy", `${Math.sin(angle) * distance}px`);
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 900);
-  }
-}
-
 function renderWishes() {
   wishesGrid.innerHTML = "";
   WISHES.forEach((wish) => {
@@ -518,7 +772,7 @@ function renderWishes() {
         const rect = card.getBoundingClientRect();
         const x = e.clientX || rect.left + rect.width / 2;
         const y = e.clientY || rect.top + rect.height / 2;
-        spawnSparkles(x, y);
+        spawnSparkles(x, y, 8);
       }
     });
     wishesGrid.appendChild(card);
@@ -526,32 +780,1110 @@ function renderWishes() {
 }
 
 // =========================================
-// 8. МОДАЛЬНЕ ВІКНО КВЕСТУ
+// 8. ВХІД, КВЕСТ НА 5 РІВНІВ ТА 3 СКРИНЬКИ
 // =========================================
+let currentUser = null; // "admin" | "dasha" | null
+let currentQuestView = "login"; // "login" | "wait" | "app"
+let alertConfirmHandler = null;
+
+// Реєстр усіх активних таймерів (гарантовано чиститься при виході)
+const activeIntervals = [];
+const activeTimeouts = [];
+
+function trackInterval(fn, ms) {
+  const id = setInterval(fn, ms);
+  activeIntervals.push(id);
+  return id;
+}
+
+function trackTimeout(fn, ms) {
+  const id = setTimeout(fn, ms);
+  activeTimeouts.push(id);
+  return id;
+}
+
+function clearAllQuestTimers() {
+  while (activeIntervals.length > 0) {
+    clearInterval(activeIntervals.pop());
+  }
+  while (activeTimeouts.length > 0) {
+    clearTimeout(activeTimeouts.pop());
+  }
+}
+
+function getStorageKey(user) {
+  return `ny2027_quest_v1_${user}`;
+}
+
+function createDefaultProgress() {
+  return {
+    levelStatus: {}, // { 1: "won" | "failed", ... }
+    giftOrder: shuffleArray(GIFT_DEFINITIONS.map((g) => g.id)),
+    chosenChestIndex: null,
+    peekAllChests: false,
+  };
+}
+
+let questState = createDefaultProgress();
+
+function loadQuestProgress(user) {
+  const fallback = createDefaultProgress();
+  try {
+    const raw = localStorage.getItem(getStorageKey(user));
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    const validIds = GIFT_DEFINITIONS.map((g) => g.id);
+    const hasValidOrder =
+      Array.isArray(parsed.giftOrder) &&
+      parsed.giftOrder.length === validIds.length &&
+      validIds.every((id) => parsed.giftOrder.includes(id));
+
+    return {
+      levelStatus:
+        parsed.levelStatus && typeof parsed.levelStatus === "object"
+          ? parsed.levelStatus
+          : {},
+      giftOrder: hasValidOrder ? parsed.giftOrder : fallback.giftOrder,
+      chosenChestIndex:
+        Number.isInteger(parsed.chosenChestIndex) &&
+        parsed.chosenChestIndex >= 0 &&
+        parsed.chosenChestIndex < 3
+          ? parsed.chosenChestIndex
+          : null,
+      peekAllChests: Boolean(parsed.peekAllChests),
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+function saveQuestProgress() {
+  if (!currentUser) return;
+  try {
+    localStorage.setItem(getStorageKey(currentUser), JSON.stringify(questState));
+  } catch {
+    // Ігноруємо обмеження приватного режиму браузера
+  }
+}
+
+function getKeysCount() {
+  let count = 0;
+  for (let id = 1; id <= TOTAL_LEVELS; id += 1) {
+    if (questState.levelStatus[id] === "won") count += 1;
+  }
+  return count;
+}
+
+function updateKeyBalanceUI() {
+  const keys = getKeysCount();
+  questHudKeys.innerHTML = `🔑 Ключі Миколая: <strong>${keys} / ${TOTAL_LEVELS}</strong>`;
+  questHomeKeysCount.textContent = `${keys} / ${TOTAL_LEVELS}`;
+  questHomeKeys.hidden = currentQuestView !== "app";
+}
+
+function setPasswordVisibility(visible) {
+  questPasswordInput.type = visible ? "text" : "password";
+  questTogglePassBtn.textContent = visible ? "🙈" : "👁";
+  questTogglePassBtn.setAttribute("aria-pressed", String(visible));
+}
+
+function showAlertNotice({ icon = "⏳", title = "Увага!", text, buttonText = "Поїхали!", onConfirm }) {
+  questAlertIcon.textContent = icon;
+  questAlertTitle.textContent = title;
+  questAlertText.textContent = text;
+  questAlertConfirmBtn.textContent = buttonText;
+  alertConfirmHandler = typeof onConfirm === "function" ? onConfirm : null;
+  questAlertOverlay.hidden = false;
+  updateScrollLock();
+}
+
+questAlertConfirmBtn.addEventListener("click", () => {
+  const handler = alertConfirmHandler;
+  alertConfirmHandler = null;
+  questAlertOverlay.hidden = true;
+  updateScrollLock();
+  if (handler) handler();
+});
+
+function showModalView(view) {
+  currentQuestView = view;
+  questLoginView.hidden = view !== "login";
+  questWaitView.hidden = view !== "wait";
+  questAppView.hidden = view !== "app";
+  questModal.classList.toggle("is-fullscreen", view === "app");
+  updateKeyBalanceUI();
+}
+
+function setAppScreen(screen) {
+  clearAllQuestTimers();
+  questHubScreen.hidden = screen !== "hub";
+  questStageScreen.hidden = screen !== "stage";
+  questGiftScreen.hidden = screen !== "gift";
+  questHudBackBtn.hidden = screen === "hub";
+  questModal.scrollTop = 0;
+}
+
+function triggerAuthError(message) {
+  questAuthError.textContent = message;
+  questLoginForm.classList.remove("is-shaking");
+  void questLoginForm.offsetWidth;
+  questLoginForm.classList.add("is-shaking");
+}
+
+function logoutQuest() {
+  clearAllQuestTimers();
+  currentUser = null;
+  questState = createDefaultProgress();
+  questLoginForm.reset();
+  questAuthError.textContent = "";
+  setPasswordVisibility(false);
+  showModalView("login");
+}
+
 function openQuestModal() {
+  questAuthError.textContent = "";
+  if (currentQuestView === "app") {
+    showModalView("app");
+    openQuestHub();
+  } else {
+    showModalView(currentQuestView);
+  }
   questModal.hidden = false;
   updateScrollLock();
 }
 
 function closeQuestModal() {
+  clearAllQuestTimers();
+  questAlertOverlay.hidden = true;
+  alertConfirmHandler = null;
   questModal.hidden = true;
+  if (currentQuestView === "app") {
+    questHubScreen.hidden = false;
+    questStageScreen.hidden = true;
+    questGiftScreen.hidden = true;
+    questHudBackBtn.hidden = true;
+  }
   updateScrollLock();
 }
 
-openQuestBtn.addEventListener("click", openQuestModal);
-closeQuestBtn.addEventListener("click", closeQuestModal);
-questOkBtn.addEventListener("click", closeQuestModal);
+// =========================================
+// 9. ГОЛОВНИЙ ЕКРАН КВЕСТУ (ХАБ РІВНІВ)
+// =========================================
+function openQuestHub() {
+  setAppScreen("hub");
+  updateKeyBalanceUI();
 
-questModal.addEventListener("click", (e) => {
-  if (e.target === questModal) closeQuestModal();
+  const keys = getKeysCount();
+  const giftUnlocked = keys >= REQUIRED_KEYS_FOR_GIFT;
+  const pct = Math.min(100, (keys / REQUIRED_KEYS_FOR_GIFT) * 100);
+
+  questGiftBar.style.width = `${pct}%`;
+  questGiftProgressText.textContent = `${Math.min(keys, REQUIRED_KEYS_FOR_GIFT)} / ${REQUIRED_KEYS_FOR_GIFT} ${pluralKeys(REQUIRED_KEYS_FOR_GIFT)}`;
+  questGiftCard.classList.toggle("is-unlocked", giftUnlocked);
+  questOpenGiftBtn.disabled = !giftUnlocked;
+
+  if (questState.chosenChestIndex !== null) {
+    questGiftIcon.textContent = "🎉🎁";
+    questGiftTitle.textContent = "Подарунок від Діда Мороза відкрито!";
+    questGiftDesc.textContent = "Ти вже зібрала достатньо ключів і відкрила свою святкову скриньку.";
+    questOpenGiftBtn.textContent = "🎁 Переглянути мої скриньки";
+  } else if (giftUnlocked) {
+    questGiftIcon.textContent = "🎅🎁";
+    questGiftTitle.textContent = "Подарунок від Діда Мороза розблоковано!";
+    questGiftDesc.textContent = `У тебе вже ${keys} ${pluralKeys(keys)}! Натискай нижче та обирай свою чарівну скриньку!`;
+    questOpenGiftBtn.textContent = "🎅 Відкрити подарунок (3 скриньки)";
+  } else {
+    const left = REQUIRED_KEYS_FOR_GIFT - keys;
+    questGiftIcon.textContent = "🔒🎅";
+    questGiftTitle.textContent = "Подарунок від Діда Мороза";
+    questGiftDesc.textContent = `Залишилось заробити ще ${left} ${pluralKeys(left)}, щоб відкрити 3 таємні скриньки!`;
+    questOpenGiftBtn.textContent = `🔒 Потрібно ще ${left} ${pluralKeys(left)}`;
+  }
+
+  questLevelsList.innerHTML = "";
+  LEVELS_CONFIG.forEach((lvl) => {
+    const status = questState.levelStatus[lvl.id] || "new";
+    const card = document.createElement("article");
+    card.className = `level-card ${status === "won" ? "is-won" : ""} ${status === "failed" ? "is-failed" : ""}`;
+
+    let pillText = "Не пройдено";
+    let pillClass = "";
+    let btnLabel = "▶ Почати рівень";
+
+    if (status === "won") {
+      pillText = "🔑 Ключ отримано";
+      pillClass = "is-won";
+      btnLabel = "🔁 Зіграти ще раз";
+    } else if (status === "failed") {
+      pillText = "❄️ Без ключа";
+      pillClass = "is-failed";
+      btnLabel = "🔄 Почати рівень ще раз";
+    }
+
+    card.innerHTML = `
+      <div class="level-top">
+        <span class="level-num-badge">${lvl.icon} Рівень ${lvl.id} із ${TOTAL_LEVELS}</span>
+        <span class="level-status-pill ${pillClass}">${pillText}</span>
+      </div>
+      <h4 class="level-title">${lvl.title}</h4>
+      <p class="level-desc">${lvl.description}</p>
+      <div class="level-meta">
+        ${lvl.meta.map((m) => `<span class="level-meta-chip">${m}</span>`).join("")}
+      </div>
+      <button type="button" class="btn-primary level-start-btn" data-level-id="${lvl.id}">
+        ${btnLabel}
+      </button>
+    `;
+
+    card.querySelector(".level-start-btn").addEventListener("click", () => {
+      launchLevel(lvl.id);
+    });
+    questLevelsList.appendChild(card);
+  });
+
+  questResetBtn.hidden = currentUser !== "admin";
+}
+
+function recordLevelResult(levelId, won) {
+  const alreadyWon = questState.levelStatus[levelId] === "won";
+  if (won) {
+    questState.levelStatus[levelId] = "won";
+  } else if (!alreadyWon) {
+    questState.levelStatus[levelId] = "failed";
+  }
+  saveQuestProgress();
+  updateKeyBalanceUI();
+  return !alreadyWon && won;
+}
+
+function renderStageResult({ levelId, won, title, text, retryFn }) {
+  clearAllQuestTimers();
+  const isNewKey = recordLevelResult(levelId, won);
+  const keys = getKeysCount();
+
+  if (won) {
+    spawnSparkles(window.innerWidth / 2, window.innerHeight / 2, 14);
+  }
+
+  let extraLine = "";
+  if (won && isNewKey) {
+    extraLine = ` Баланс ключів Миколая: ${keys} / ${TOTAL_LEVELS}!`;
+  } else if (won && !isNewKey) {
+    extraLine = ` Ключ за цей рівень уже у твоїй колекції (${keys} / ${TOTAL_LEVELS}).`;
+  }
+
+  const canOpenGift = won && keys >= REQUIRED_KEYS_FOR_GIFT && questState.chosenChestIndex === null;
+
+  questStageContent.innerHTML = `
+    <div class="stage-panel result-card">
+      <div class="result-icon">${won ? "🔑🎉" : "❄️😅"}</div>
+      <h3 class="result-title">${title}</h3>
+      <p class="result-text">${text}${extraLine}</p>
+      <div class="result-actions">
+        ${canOpenGift ? `<button type="button" class="btn-primary" id="res-gift-btn">🎅 Відкрити подарунок!</button>` : ""}
+        <button type="button" class="${canOpenGift ? "btn-secondary" : "btn-primary"}" id="res-hub-btn">
+          ← До списку рівнів
+        </button>
+        ${!won ? `<button type="button" class="btn-secondary" id="res-retry-btn">🔄 Спробувати ще раз</button>` : ""}
+      </div>
+    </div>
+  `;
+
+  const giftBtn = document.getElementById("res-gift-btn");
+  if (giftBtn) giftBtn.addEventListener("click", openGiftScreen);
+  document.getElementById("res-hub-btn").addEventListener("click", openQuestHub);
+
+  const retryBtn = document.getElementById("res-retry-btn");
+  if (retryBtn && retryFn) retryBtn.addEventListener("click", retryFn);
+}
+
+// Запуск обраного рівня
+function launchLevel(levelId) {
+  if (levelId === 1) {
+    // Спершу показуємо сповіщення про 10 хвилин!
+    showAlertNotice({
+      icon: "⏳",
+      title: "Увага! Час обмежено",
+      text: "На все про все в тебе 10 хвилин, поспішай!",
+      buttonText: "Я готова! Почати ⏱",
+      onConfirm: startLevel1,
+    });
+  } else if (levelId === 2) {
+    startLevel2();
+  } else if (levelId === 3) {
+    startLevel3();
+  } else if (levelId === 4) {
+    startLevel4();
+  } else if (levelId === 5) {
+    startLevel5();
+  }
+}
+
+// =========================================
+// 10. РІВЕНЬ 1 — СКІЛЬКИ ДНІВ МИ РАЗОМ (10 ХВ)
+// =========================================
+function startLevel1() {
+  setAppScreen("stage");
+  let remaining = LEVEL1_TIME_SECONDS;
+  let selected = null;
+  let finished = false;
+
+  questStageContent.innerHTML = `
+    <div class="stage-panel">
+      <div class="stage-top-bar">
+        <span class="stage-stat-pill">💕 Рівень 1 · Історія</span>
+        <span class="stage-stat-pill is-timer" id="lvl1-timer">⏳ 10:00</span>
+      </div>
+      <h3 class="stage-title">Скільки днів ми разом?</h3>
+      <p class="stage-question">
+        Пригадай наш перший день і порахуй точно! Обери один варіант і натисни «Відповісти».
+      </p>
+      <div class="options-grid" id="lvl1-options"></div>
+      <p class="stage-hint" id="lvl1-hint"></p>
+      <button type="button" class="btn-primary stage-submit-btn" id="lvl1-submit" disabled>
+        Відповісти
+      </button>
+    </div>
+  `;
+
+  const timerEl = document.getElementById("lvl1-timer");
+  const optionsEl = document.getElementById("lvl1-options");
+  const submitBtn = document.getElementById("lvl1-submit");
+  const hintEl = document.getElementById("lvl1-hint");
+
+  LEVEL1_OPTIONS.forEach((opt) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "option-btn";
+    btn.textContent = opt;
+    btn.addEventListener("click", () => {
+      if (finished) return;
+      selected = opt;
+      hintEl.textContent = "";
+      optionsEl.querySelectorAll(".option-btn").forEach((b) => b.classList.remove("is-selected"));
+      btn.classList.add("is-selected");
+      submitBtn.disabled = false;
+    });
+    optionsEl.appendChild(btn);
+  });
+
+  function tick() {
+    remaining -= 1;
+    timerEl.textContent = `⏳ ${formatClock(remaining)}`;
+    if (remaining <= 60) timerEl.classList.add("is-danger");
+
+    if (remaining <= 0 && !finished) {
+      finished = true;
+      renderStageResult({
+        levelId: 1,
+        won: false,
+        title: "Час вийшов!",
+        text: "10 хвилин пролетіли непомітно, і перший ключ Миколая встиг сховатися.",
+        retryFn: () => launchLevel(1),
+      });
+    }
+  }
+
+  trackInterval(tick, 1000);
+
+  submitBtn.addEventListener("click", () => {
+    if (!selected || finished) return;
+    finished = true;
+
+    const isCorrect = selected === LEVEL1_CORRECT_ANSWER;
+    renderStageResult({
+      levelId: 1,
+      won: isCorrect,
+      title: isCorrect ? "Точно в яблучко! 💕" : "Ой, зовсім близько!",
+      text: isCorrect
+        ? `Так! Рівно ${LEVEL1_CORRECT_ANSWER} щасливих днів разом! Ти отримуєш перший ключ Миколая!`
+        : "Ти була дуже близько, але це не точна цифра. Спробуй порахувати ще раз!",
+      retryFn: () => launchLevel(1),
+    });
+  });
+}
+
+// =========================================
+// 11. РІВЕНЬ 2 — МАТЕМАТИКА ЛАЙТ (5 ПИТАНЬ, 1 ХВ/ПИТАННЯ)
+// =========================================
+function startLevel2() {
+  setAppScreen("stage");
+  let qIndex = 0;
+  let score = 0;
+  let locked = false;
+  let qTimerId = null;
+
+  function clearQTimer() {
+    if (qTimerId !== null) {
+      clearInterval(qTimerId);
+      qTimerId = null;
+    }
+  }
+
+  function finishLevel2() {
+    const won = score >= 3;
+    renderStageResult({
+      levelId: 2,
+      won,
+      title: won ? "Математика на відмінно!" : "Трохи не вистачило!",
+      text: won
+        ? `Твій результат: ${score} з ${LEVEL2_QUESTIONS.length}! Цей легкий ключ Миколая точно твій!`
+        : `Твій результат: ${score} з ${LEVEL2_QUESTIONS.length}. Потрібно хоча б 3 правильні відповіді — спробуй ще!`,
+      retryFn: startLevel2,
+    });
+  }
+
+  function showQuestion() {
+    clearAllQuestTimers();
+    locked = false;
+    let remaining = 60;
+    const item = LEVEL2_QUESTIONS[qIndex];
+
+    questStageContent.innerHTML = `
+      <div class="stage-panel">
+        <div class="stage-top-bar">
+          <span class="stage-stat-pill">Питання ${qIndex + 1} / ${LEVEL2_QUESTIONS.length}</span>
+          <span class="stage-stat-pill">✅ ${score}</span>
+          <span class="stage-stat-pill is-timer" id="lvl2-timer">⏱ 01:00</span>
+        </div>
+        <h3 class="stage-title">Новорічна математика</h3>
+        <p class="stage-question">${item.question}</p>
+        <div class="options-grid" id="lvl2-options"></div>
+        <p class="stage-hint" id="lvl2-feedback"></p>
+      </div>
+    `;
+
+    const timerEl = document.getElementById("lvl2-timer");
+    const optionsEl = document.getElementById("lvl2-options");
+    const feedbackEl = document.getElementById("lvl2-feedback");
+
+    function advance() {
+      qIndex += 1;
+      if (qIndex >= LEVEL2_QUESTIONS.length) {
+        finishLevel2();
+      } else {
+        showQuestion();
+      }
+    }
+
+    qTimerId = trackInterval(() => {
+      remaining -= 1;
+      timerEl.textContent = `⏱ ${formatClock(remaining)}`;
+      if (remaining <= 10) timerEl.classList.add("is-danger");
+      if (remaining <= 0 && !locked) {
+        locked = true;
+        clearQTimer();
+        feedbackEl.textContent = "Час на це питання вийшов! Переходимо далі...";
+        trackTimeout(advance, 850);
+      }
+    }, 1000);
+
+    item.options.forEach((optText, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option-btn";
+      btn.textContent = optText;
+      btn.addEventListener("click", () => {
+        if (locked) return;
+        locked = true;
+        clearQTimer();
+
+        const isRight = idx === item.correctIndex;
+        const buttons = optionsEl.querySelectorAll(".option-btn");
+
+        if (isRight) {
+          score += 1;
+          btn.classList.add("is-correct");
+          feedbackEl.textContent = "Супер! Правильно! ✨";
+        } else {
+          btn.classList.add("is-wrong");
+          buttons[item.correctIndex].classList.add("is-correct");
+          feedbackEl.textContent = "Трішки не так, але йдемо далі!";
+        }
+
+        trackTimeout(advance, 850);
+      });
+      optionsEl.appendChild(btn);
+    });
+  }
+
+  showQuestion();
+}
+
+// =========================================
+// 12. РІВЕНЬ 3 — ВАЖКИЙ ПОШУК (3 РАУНДИ, 75 СЕК, 5 СПРОБ)
+// =========================================
+function startLevel3() {
+  setAppScreen("stage");
+  let roundIndex = 0;
+  let hearts = 5;
+  let remaining = 75;
+  let transitioning = false;
+  let finished = false;
+
+  questStageContent.innerHTML = `
+    <div class="stage-panel">
+      <div class="stage-top-bar">
+        <span class="stage-stat-pill" id="lvl3-round">Раунд 1 / 3</span>
+        <span class="stage-stat-pill" id="lvl3-hearts">❤️❤️❤️❤️❤️</span>
+        <span class="stage-stat-pill is-timer" id="lvl3-timer">⏱ 01:15</span>
+      </div>
+      <div class="search-target-bar" id="lvl3-target-bar"></div>
+      <div class="search-grid" id="lvl3-grid"></div>
+      <p class="stage-hint" id="lvl3-hint">Шукай уважно — кожна помилка забирає сердечко!</p>
+    </div>
+  `;
+
+  const roundEl = document.getElementById("lvl3-round");
+  const heartsEl = document.getElementById("lvl3-hearts");
+  const timerEl = document.getElementById("lvl3-timer");
+  const targetBar = document.getElementById("lvl3-target-bar");
+  const gridEl = document.getElementById("lvl3-grid");
+  const hintEl = document.getElementById("lvl3-hint");
+
+  function updateHearts() {
+    heartsEl.textContent = "❤️".repeat(Math.max(0, hearts)) + "🖤".repeat(Math.max(0, 5 - hearts));
+  }
+
+  function renderRound() {
+    transitioning = false;
+    const round = LEVEL3_ROUNDS[roundIndex];
+    roundEl.textContent = `Раунд ${roundIndex + 1} / ${LEVEL3_ROUNDS.length}`;
+    targetBar.innerHTML = `${round.label} Знайди: <span class="search-target-emoji">${round.target}</span>`;
+    gridEl.innerHTML = "";
+
+    const targetPos = Math.floor(Math.random() * round.total);
+
+    for (let i = 0; i < round.total; i += 1) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "search-tile";
+      const isTarget = i === targetPos;
+      btn.textContent = isTarget
+        ? round.target
+        : round.fillers[Math.floor(Math.random() * round.fillers.length)];
+
+      btn.setAttribute("aria-label", isTarget ? "Схований предмет" : "Декоративний елемент");
+
+      btn.addEventListener("click", (e) => {
+        if (transitioning || finished) return;
+
+        if (isTarget) {
+          transitioning = true;
+          btn.classList.add("is-found");
+          const rect = btn.getBoundingClientRect();
+          spawnSparkles(e.clientX || rect.left + rect.width / 2, e.clientY || rect.top + rect.height / 2, 10);
+          hintEl.textContent = "Є! Знайдено! ✨";
+
+          trackTimeout(() => {
+            roundIndex += 1;
+            if (roundIndex >= LEVEL3_ROUNDS.length) {
+              finished = true;
+              renderStageResult({
+                levelId: 3,
+                won: true,
+                title: "Очі як у орла! 🔍",
+                text: "Ти знайшла всі 3 заховані предмети у зимовому лісі та заслужила складний ключ Миколая!",
+              });
+            } else {
+              hintEl.textContent = "Наступний раунд ще хитріший!";
+              renderRound();
+            }
+          }, 600);
+        } else {
+          hearts -= 1;
+          updateHearts();
+          btn.classList.remove("is-wrong");
+          void btn.offsetWidth;
+          btn.classList.add("is-wrong");
+          hintEl.textContent = hearts > 0 ? "Не те! Спробуй пошукати ще." : "Сердечка закінчились!";
+
+          if (hearts <= 0) {
+            finished = true;
+            trackTimeout(() => {
+              renderStageResult({
+                levelId: 3,
+                won: false,
+                title: "Усі спроби використано!",
+                text: "Не страшно — цей рівень справді непростий. Перепочинь і спробуй ще раз!",
+                retryFn: startLevel3,
+              });
+            }, 350);
+          }
+        }
+      });
+
+      gridEl.appendChild(btn);
+    }
+  }
+
+  trackInterval(() => {
+    if (finished) return;
+    remaining -= 1;
+    timerEl.textContent = `⏱ ${formatClock(remaining)}`;
+    if (remaining <= 15) timerEl.classList.add("is-danger");
+
+    if (remaining <= 0) {
+      finished = true;
+      renderStageResult({
+        levelId: 3,
+        won: false,
+        title: "Час вийшов!",
+        text: "Зимовий ліс виявився надто густим цього разу. Спробуй ще раз!",
+        retryFn: startLevel3,
+      });
+    }
+  }, 1000);
+
+  updateHearts();
+  renderRound();
+}
+
+// =========================================
+// 13. РІВЕНЬ 4 — ПАМ’ЯТЬ ДІДА МОРОЗА (6 ПАР, 60 СЕК)
+// =========================================
+function startLevel4() {
+  setAppScreen("stage");
+  const baseIcons = ["🎄", "🎁", "⛄", "🦌", "🔔", "💖"];
+  const deck = shuffleArray([...baseIcons, ...baseIcons]);
+
+  let remaining = 60;
+  let matchedPairs = 0;
+  let flipped = [];
+  let lockBoard = false;
+  let finished = false;
+
+  questStageContent.innerHTML = `
+    <div class="stage-panel">
+      <div class="stage-top-bar">
+        <span class="stage-stat-pill" id="lvl4-pairs">Пари: 0 / 6</span>
+        <span class="stage-stat-pill is-timer" id="lvl4-timer">⏱ 01:00</span>
+      </div>
+      <h3 class="stage-title">Знайди всі новорічні пари</h3>
+      <div class="memory-grid" id="lvl4-grid"></div>
+      <p class="stage-hint">Відкривай по 2 картки та запам’ятовуй їх розташування!</p>
+    </div>
+  `;
+
+  const pairsEl = document.getElementById("lvl4-pairs");
+  const timerEl = document.getElementById("lvl4-timer");
+  const gridEl = document.getElementById("lvl4-grid");
+
+  deck.forEach((icon) => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "mem-card";
+    card.dataset.icon = icon;
+    card.setAttribute("aria-label", "Закрита святкова картка");
+    card.innerHTML = `
+      <span class="mem-inner">
+        <span class="mem-face mem-front">❄️</span>
+        <span class="mem-face mem-back">${icon}</span>
+      </span>
+    `;
+
+    card.addEventListener("click", (e) => {
+      if (lockBoard || finished) return;
+      if (card.classList.contains("is-flipped") || card.classList.contains("is-matched")) return;
+
+      card.classList.add("is-flipped");
+      flipped.push(card);
+
+      if (flipped.length === 2) {
+        const [first, second] = flipped;
+        if (first.dataset.icon === second.dataset.icon) {
+          first.classList.add("is-matched");
+          second.classList.add("is-matched");
+          flipped = [];
+          matchedPairs += 1;
+          pairsEl.textContent = `Пари: ${matchedPairs} / 6`;
+          const rect = second.getBoundingClientRect();
+          spawnSparkles(e.clientX || rect.left + rect.width / 2, e.clientY || rect.top + rect.height / 2, 6);
+
+          if (matchedPairs === baseIcons.length) {
+            finished = true;
+            trackTimeout(() => {
+              renderStageResult({
+                levelId: 4,
+                won: true,
+                title: "Блискуча пам’ять! 🃏",
+                text: "Усі 6 новорічних пар знайдено! Ще один ключ Миколая летить до твоєї колекції!",
+              });
+            }, 350);
+          }
+        } else {
+          lockBoard = true;
+          trackTimeout(() => {
+            first.classList.remove("is-flipped");
+            second.classList.remove("is-flipped");
+            flipped = [];
+            lockBoard = false;
+          }, 620);
+        }
+      }
+    });
+
+    gridEl.appendChild(card);
+  });
+
+  trackInterval(() => {
+    if (finished) return;
+    remaining -= 1;
+    timerEl.textContent = `⏱ ${formatClock(remaining)}`;
+    if (remaining <= 10) timerEl.classList.add("is-danger");
+
+    if (remaining <= 0) {
+      finished = true;
+      renderStageResult({
+        levelId: 4,
+        won: false,
+        title: "Час вийшов!",
+        text: `Вдалося знайти ${matchedPairs} із 6 пар. Ще одна спроба — і точно вийде!`,
+        retryFn: startLevel4,
+      });
+    }
+  }, 1000);
+}
+
+// =========================================
+// 14. РІВЕНЬ 5 — СПІЙМАЙ ПОДАРУНКИ (30 СЕК, ЦІЛЬ 12)
+// =========================================
+function startLevel5() {
+  setAppScreen("stage");
+  const GOAL = 12;
+  let score = 0;
+  let hearts = 3;
+  let remaining = 30;
+  let finished = false;
+  let spawnCounter = 0;
+
+  // Стан кожної з 9 клітинок
+  const cellsState = Array.from({ length: 9 }, () => ({ type: null, token: 0 }));
+
+  questStageContent.innerHTML = `
+    <div class="stage-panel">
+      <div class="stage-top-bar">
+        <span class="stage-stat-pill" id="lvl5-score">🎁 0 / ${GOAL}</span>
+        <span class="stage-stat-pill" id="lvl5-hearts">❤️❤️❤️</span>
+        <span class="stage-stat-pill is-timer" id="lvl5-timer">⏱ 00:30</span>
+      </div>
+      <h3 class="stage-title">Лови подарунки!</h3>
+      <div class="catch-grid" id="lvl5-grid"></div>
+      <p class="stage-hint">🎁 +1 очко · 💖 +2 очки · 💣 −1 сердечко</p>
+    </div>
+  `;
+
+  const scoreEl = document.getElementById("lvl5-score");
+  const heartsEl = document.getElementById("lvl5-hearts");
+  const timerEl = document.getElementById("lvl5-timer");
+  const gridEl = document.getElementById("lvl5-grid");
+
+  const cellButtons = [];
+
+  function renderCell(i) {
+    const btn = cellButtons[i];
+    const type = cellsState[i].type;
+    btn.className = "catch-cell";
+    if (type === "gift") {
+      btn.textContent = "🎁";
+      btn.classList.add("has-good");
+    } else if (type === "bonus") {
+      btn.textContent = "💖";
+      btn.classList.add("has-bonus");
+    } else if (type === "bomb") {
+      btn.textContent = "💣";
+      btn.classList.add("has-bomb");
+    } else {
+      btn.textContent = "";
+    }
+  }
+
+  function updateHearts() {
+    heartsEl.textContent = "❤️".repeat(Math.max(0, hearts)) + "🖤".repeat(Math.max(0, 3 - hearts));
+  }
+
+  for (let i = 0; i < 9; i += 1) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "catch-cell";
+    btn.setAttribute("aria-label", "Ігрова клітинка");
+
+    btn.addEventListener("click", (e) => {
+      if (finished) return;
+      const type = cellsState[i].type;
+      if (!type) return;
+
+      cellsState[i].type = null;
+      cellsState[i].token += 1;
+      renderCell(i);
+
+      if (type === "gift" || type === "bonus") {
+        score += type === "bonus" ? 2 : 1;
+        scoreEl.textContent = `🎁 ${score} / ${GOAL}`;
+        const rect = btn.getBoundingClientRect();
+        spawnSparkles(e.clientX || rect.left + rect.width / 2, e.clientY || rect.top + rect.height / 2, 5);
+
+        if (score >= GOAL) {
+          finished = true;
+          renderStageResult({
+            levelId: 5,
+            won: true,
+            title: "Неймовірна реакція! ⚡",
+            text: `Ти зібрала ${score} очок і зловила п’ятий ключ Миколая!`,
+          });
+        }
+      } else if (type === "bomb") {
+        hearts -= 1;
+        updateHearts();
+        if (hearts <= 0) {
+          finished = true;
+          renderStageResult({
+            levelId: 5,
+            won: false,
+            title: "Бабах! Зачепила бомбочку 💣",
+            text: `Ти набрала ${score} із ${GOAL} очок. Спробуй ще раз — буде весело!`,
+            retryFn: startLevel5,
+          });
+        }
+      }
+    });
+
+    cellButtons.push(btn);
+    gridEl.appendChild(btn);
+  }
+
+  function spawnItem() {
+    if (finished) return;
+    const emptyIndices = [];
+    for (let i = 0; i < 9; i += 1) {
+      if (!cellsState[i].type) emptyIndices.push(i);
+    }
+    if (emptyIndices.length === 0) return;
+
+    const pickIdx = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+    const r = Math.random();
+    let type = "gift";
+    if (r < 0.24) type = "bomb";
+    else if (r < 0.44) type = "bonus";
+
+    spawnCounter += 1;
+    const myToken = spawnCounter;
+    cellsState[pickIdx].type = type;
+    cellsState[pickIdx].token = myToken;
+    renderCell(pickIdx);
+
+    const ttl = 1050 + Math.random() * 450;
+    trackTimeout(() => {
+      if (!finished && cellsState[pickIdx].token === myToken) {
+        cellsState[pickIdx].type = null;
+        renderCell(pickIdx);
+      }
+    }, ttl);
+  }
+
+  spawnItem();
+  trackInterval(spawnItem, 760);
+
+  trackInterval(() => {
+    if (finished) return;
+    remaining -= 1;
+    timerEl.textContent = `⏱ ${formatClock(remaining)}`;
+    if (remaining <= 7) timerEl.classList.add("is-danger");
+
+    if (remaining <= 0) {
+      finished = true;
+      renderStageResult({
+        levelId: 5,
+        won: false,
+        title: "Час вийшов!",
+        text: `Твій рахунок: ${score} із ${GOAL}. Трошки швидкості — і ключ буде твій!`,
+        retryFn: startLevel5,
+      });
+    }
+  }, 1000);
+}
+
+// =========================================
+// 15. ПОДАРУНОК ВІД ДІДА МОРОЗА (3 СКРИНЬКИ)
+// =========================================
+function findGiftById(id) {
+  return GIFT_DEFINITIONS.find((g) => g.id === id) || GIFT_DEFINITIONS[0];
+}
+
+function openGiftScreen() {
+  if (getKeysCount() < REQUIRED_KEYS_FOR_GIFT) {
+    openQuestHub();
+    return;
+  }
+
+  setAppScreen("gift");
+  renderChests();
+}
+
+function renderChests() {
+  questChestsGrid.innerHTML = "";
+  const chosen = questState.chosenChestIndex;
+  const peekAll = questState.peekAllChests;
+
+  if (chosen === null) {
+    questGiftStatusText.textContent =
+      "Три ключі зібрано! Натисни на одну з 3 скриньок, щоб дізнатися свій подарунок від Діда Мороза.";
+    questPeekBtn.hidden = true;
+  } else if (!peekAll) {
+    const gift = findGiftById(questState.giftOrder[chosen]);
+    questGiftStatusText.textContent = `Вітаємо! У твоїй скриньці №${chosen + 1}: «${gift.title}»! 🎉`;
+    questPeekBtn.hidden = false;
+  } else {
+    questGiftStatusText.textContent = "Ось що було заховано в усіх трьох скриньках від Діда Мороза!";
+    questPeekBtn.hidden = true;
+  }
+
+  questState.giftOrder.forEach((giftId, index) => {
+    const gift = findGiftById(giftId);
+    const isPicked = chosen === index;
+    const isRevealed = isPicked || (chosen !== null && peekAll);
+
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "chest-card";
+    if (isPicked) card.classList.add("is-picked");
+    else if (isRevealed) card.classList.add("is-peeked");
+    else if (chosen !== null) card.classList.add("is-locked-other");
+
+    card.disabled = chosen !== null;
+
+    if (isRevealed) {
+      card.innerHTML = `
+        <span class="chest-tag">${isPicked ? "🎉 Твій приз!" : `Скринька №${index + 1}`}</span>
+        <div class="chest-visual">${gift.svg}</div>
+        <h4 class="chest-label">${gift.title}</h4>
+        <p class="chest-sub">${gift.subtitle}</p>
+      `;
+    } else {
+      card.innerHTML = `
+        <span class="chest-tag">Скринька №${index + 1}</span>
+        <div class="chest-visual">
+          <span class="chest-closed-emoji" aria-hidden="true">🧰</span>
+        </div>
+        <h4 class="chest-label">${chosen === null ? "Натисни, щоб відкрити" : "Закрито"}</h4>
+        <p class="chest-sub">${chosen === null ? "Всередині чарівний сюрприз ✨" : "Можна піддивитися кнопкою нижче"}</p>
+      `;
+    }
+
+    card.addEventListener("click", (e) => {
+      if (questState.chosenChestIndex !== null) return;
+      questState.chosenChestIndex = index;
+      saveQuestProgress();
+      const rect = card.getBoundingClientRect();
+      spawnSparkles(e.clientX || rect.left + rect.width / 2, e.clientY || rect.top + rect.height / 2, 16);
+      renderChests();
+    });
+
+    questChestsGrid.appendChild(card);
+  });
+}
+
+questPeekBtn.addEventListener("click", () => {
+  questState.peekAllChests = true;
+  saveQuestProgress();
+  renderChests();
 });
 
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !questModal.hidden) closeQuestModal();
+questOpenGiftBtn.addEventListener("click", openGiftScreen);
+questGiftBackBtn.addEventListener("click", openQuestHub);
+
+questResetBtn.addEventListener("click", () => {
+  questState = createDefaultProgress();
+  saveQuestProgress();
+  openQuestHub();
 });
 
 // =========================================
-// 9. ЗАПУСК
+// 16. ПОДІЇ ВХОДУ ТА КНОПОК МОДАЛКИ
+// =========================================
+questTogglePassBtn.addEventListener("click", () => {
+  const isHidden = questPasswordInput.type === "password";
+  setPasswordVisibility(isHidden);
+});
+
+questLoginInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !questPasswordInput.value) {
+    e.preventDefault();
+    questPasswordInput.focus();
+  }
+});
+
+questLoginInput.addEventListener("input", () => {
+  questAuthError.textContent = "";
+});
+
+questPasswordInput.addEventListener("input", () => {
+  questAuthError.textContent = "";
+});
+
+questLoginForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+
+  const login = questLoginInput.value.trim().toLowerCase();
+  const password = questPasswordInput.value.trim();
+
+  if (!login || !password) {
+    triggerAuthError("Введи і логін, і пароль.");
+    return;
+  }
+
+  const account = Object.prototype.hasOwnProperty.call(QUEST_ACCOUNTS, login)
+    ? QUEST_ACCOUNTS[login]
+    : null;
+
+  if (!account || account.password !== password) {
+    triggerAuthError("Невірний логін або пароль. Спробуй ще раз.");
+    return;
+  }
+
+  currentUser = login;
+  questAuthError.textContent = "";
+  questPasswordInput.value = "";
+  setPasswordVisibility(false);
+
+  if (account.role === "dasha" && !DASHA_QUEST_OPEN) {
+    showModalView("wait");
+    return;
+  }
+
+  questHudRole.textContent =
+    account.role === "admin" ? "🔓 Ранній доступ · admin" : "💖 Квест для Даші";
+  questState = loadQuestProgress(currentUser);
+  showModalView("app");
+  openQuestHub();
+});
+
+openQuestBtn.addEventListener("click", openQuestModal);
+closeQuestBtn.addEventListener("click", closeQuestModal);
+questHudCloseBtn.addEventListener("click", closeQuestModal);
+questHudBackBtn.addEventListener("click", openQuestHub);
+questWaitOkBtn.addEventListener("click", closeQuestModal);
+questWaitLogoutBtn.addEventListener("click", logoutQuest);
+questHudLogoutBtn.addEventListener("click", logoutQuest);
+
+questModal.addEventListener("click", (e) => {
+  if (e.target === questModal && currentQuestView !== "app") closeQuestModal();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    if (!questAlertOverlay.hidden) {
+      questAlertOverlay.hidden = true;
+      alertConfirmHandler = null;
+      updateScrollLock();
+    } else if (!questModal.hidden) {
+      closeQuestModal();
+    }
+  }
+});
+
+// =========================================
+// 17. ЗАПУСК УСЬОГО
 // =========================================
 updateScrollLock();
 buildGarland(true);

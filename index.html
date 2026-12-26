@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap"
     rel="stylesheet"
   />
 
@@ -33,7 +33,7 @@
       <div class="splash-icon" aria-hidden="true">🎄🎁</div>
       <h1 class="splash-title">Для моєї найкращої</h1>
       <p class="splash-text">
-        Я підготував для тебе святкову сторінку з музикою, побажаннями та маленьким квестом.
+        Я підготував для тебе святкову сторінку з музикою, побажаннями та особливим новорічним квестом.
         Увімкни звук — так буде найатмосферніше!
       </p>
       <button type="button" class="btn-primary splash-btn" id="start-btn">
@@ -93,13 +93,9 @@
         </div>
       </div>
 
-      <!-- Кнопки перемикання між треками (додаються з app.js) -->
       <div class="track-buttons" id="track-buttons"></div>
-
-      <!-- Повідомлення про стан або помилку файлу -->
       <p class="player-status" id="player-status" role="status"></p>
 
-      <!-- Прогрес треку -->
       <div class="seek-row">
         <span class="time-code" id="current-time">0:00</span>
         <input
@@ -115,7 +111,6 @@
         <span class="time-code" id="duration-time">0:00</span>
       </div>
 
-      <!-- Основні кнопки керування -->
       <div class="player-controls">
         <button type="button" class="icon-btn" id="prev-btn" aria-label="Попередній трек" title="Попередній трек">
           ⏮
@@ -128,7 +123,6 @@
         </button>
       </div>
 
-      <!-- Регулювання гучності -->
       <div class="volume-row">
         <button type="button" class="volume-toggle" id="mute-btn" aria-label="Вимкнути або увімкнути звук" title="Вимкнути або увімкнути звук">
           🔊
@@ -154,15 +148,19 @@
       <div class="wishes-grid" id="wishes-grid"></div>
     </section>
 
-    <!-- Портал для майбутнього квесту -->
+    <!-- Портал для новорічного квесту -->
     <section class="card quest-card">
       <div class="quest-emoji" aria-hidden="true">🧩✨</div>
-      <h2 class="section-title">Головний сюрприз попереду</h2>
+      <h2 class="section-title">Новорічний квест · 5 рівнів</h2>
+      <div class="home-keys-pill" id="quest-home-keys" hidden>
+        🔑 Баланс ключів Миколая: <strong id="quest-home-keys-count">0 / 5</strong>
+      </div>
       <p class="quest-text">
-        Це ще не все! Я готую для тебе особливий новорічний квест із загадками та призом у фіналі.
+        Пройди 5 святкових випробувань, збери щонайменше <strong>3 ключі Миколая</strong>
+        та відкрий <strong>подарунок від Діда Мороза</strong>!
       </p>
       <button type="button" class="btn-primary quest-btn" id="open-quest-btn">
-        🎄 Почати новорічний квест
+        🎄 Відкрити квест
       </button>
     </section>
 
@@ -192,16 +190,178 @@
     />
   </div>
 
-  <!-- Модальне вікно квесту -->
+  <!-- Модальне вікно входу та квесту -->
   <div class="modal-backdrop" id="quest-modal" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="quest-modal-title">
+    <div class="modal-card" id="quest-modal-card" role="dialog" aria-modal="true" aria-labelledby="quest-modal-title">
       <button type="button" class="modal-close" id="close-quest-btn" aria-label="Закрити">✕</button>
-      <div class="modal-icon" aria-hidden="true">🎅🔐</div>
-      <h3 class="modal-title" id="quest-modal-title">Квест майже готовий!</h3>
-      <p class="modal-text">
-        Тут уже зовсім скоро з’явиться перша загадка нашого новорічного квесту. Залишилось тільки її додати!
+
+      <!-- Екран 1: Вхід за логіном і паролем -->
+      <div id="quest-login-view">
+        <div class="modal-icon" aria-hidden="true">🔐🎄</div>
+        <h3 class="modal-title" id="quest-modal-title">Вхід до квесту</h3>
+        <p class="modal-text modal-text-compact">
+          Введи свій логін і пароль, щоб перевірити доступ до новорічного квесту.
+        </p>
+
+        <form id="quest-login-form" class="auth-form" novalidate>
+          <label class="auth-label" for="quest-login-input">Логін</label>
+          <input
+            type="text"
+            id="quest-login-input"
+            class="auth-input"
+            placeholder="Введи логін"
+            autocomplete="off"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="next"
+          />
+
+          <label class="auth-label" for="quest-password-input">Пароль</label>
+          <div class="password-field">
+            <input
+              type="password"
+              id="quest-password-input"
+              class="auth-input"
+              placeholder="Введи пароль"
+              autocomplete="off"
+              autocapitalize="none"
+              autocorrect="off"
+              spellcheck="false"
+              enterkeyhint="go"
+            />
+            <button
+              type="button"
+              id="quest-toggle-pass"
+              class="password-toggle"
+              aria-label="Показати або приховати пароль"
+              aria-pressed="false"
+            >
+              👁
+            </button>
+          </div>
+
+          <p class="auth-error" id="quest-auth-error" role="alert"></p>
+
+          <button type="submit" class="btn-primary auth-submit">
+            ✨ Увійти
+          </button>
+        </form>
+      </div>
+
+      <!-- Екран 2: Повідомлення для Dasha -->
+      <div id="quest-wait-view" hidden>
+        <div class="modal-icon" aria-hidden="true">🎁✨</div>
+        <h3 class="modal-title">Привіт, Дашо!</h3>
+        <p class="quest-wait-message">
+          Квест невдовзі для тебе відчиниться. Дочекайся цього новорічного дива!
+        </p>
+        <button type="button" class="btn-primary auth-submit" id="quest-wait-ok-btn">
+          Добре, чекаю 💖
+        </button>
+        <button type="button" class="btn-ghost" id="quest-wait-logout-btn">
+          Увійти під іншим акаунтом
+        </button>
+      </div>
+
+      <!-- Екран 3: Повноцінний квест (ранній доступ admin / або Dasha після запуску) -->
+      <div id="quest-app-view" class="quest-app-view" hidden>
+        <!-- Липка верхня панель із балансом ключів -->
+        <div class="quest-hud">
+          <div class="quest-hud-top">
+            <button type="button" class="hud-back-btn" id="quest-hud-back-btn" hidden>
+              ← До рівнів
+            </button>
+            <div class="key-balance-badge" id="quest-hud-keys" aria-live="polite">
+              🔑 Ключі Миколая: <strong>0 / 5</strong>
+            </div>
+            <button type="button" class="hud-close-btn" id="quest-hud-close-btn" aria-label="Закрити квест">
+              ✕
+            </button>
+          </div>
+          <div class="quest-hud-sub">
+            <span class="access-badge" id="quest-hud-role">🔓 Ранній доступ · admin</span>
+            <button type="button" class="hud-link-btn" id="quest-hud-logout-btn">Вийти</button>
+          </div>
+        </div>
+
+        <div class="quest-body">
+          <!-- Підекран А: Список 5 рівнів + картка подарунка від Діда Мороза -->
+          <div id="quest-hub-screen">
+            <!-- Блок подарунка від Діда Мороза -->
+            <section class="gift-unlock-card" id="quest-gift-card">
+              <div class="gift-unlock-head">
+                <span class="gift-unlock-icon" id="quest-gift-icon" aria-hidden="true">🔒🎅</span>
+                <div>
+                  <h3 class="gift-unlock-title" id="quest-gift-title">Подарунок від Діда Мороза</h3>
+                  <p class="gift-unlock-desc" id="quest-gift-desc">
+                    Збери мінімум 3 ключі Миколая, щоб відкрити 3 таємні скриньки!
+                  </p>
+                </div>
+              </div>
+              <div class="gift-progress-wrap">
+                <div class="gift-progress-track">
+                  <div class="gift-progress-fill" id="quest-gift-bar"></div>
+                </div>
+                <span class="gift-progress-text" id="quest-gift-progress-text">0 / 3 ключів</span>
+              </div>
+              <button type="button" class="btn-primary gift-open-btn" id="quest-open-gift-btn" disabled>
+                🔒 Потрібно 3 ключі
+              </button>
+            </section>
+
+            <h3 class="hub-section-heading">Рівні квесту (5 випробувань)</h3>
+            <div class="levels-list" id="quest-levels-list"></div>
+
+            <div class="hub-footer-actions">
+              <button type="button" class="btn-ghost danger-link" id="quest-reset-btn" hidden>
+                🔄 Скинути тестовий прогрес
+              </button>
+            </div>
+          </div>
+
+          <!-- Підекран Б: Активний рівень -->
+          <div id="quest-stage-screen" hidden>
+            <div id="quest-stage-content"></div>
+          </div>
+
+          <!-- Підекран В: 3 Скриньки від Діда Мороза -->
+          <div id="quest-gift-screen" hidden>
+            <div class="chests-header">
+              <div class="modal-icon" aria-hidden="true">🎅🎁✨</div>
+              <h3 class="modal-title">Твої 3 новорічні скриньки!</h3>
+              <p class="modal-text modal-text-compact" id="quest-gift-status-text">
+                Обери одну чарівну скриньку — подарунки всередині перемішані!
+              </p>
+            </div>
+
+            <div class="chests-grid" id="quest-chests-grid"></div>
+
+            <div class="chests-actions">
+              <button type="button" class="btn-secondary" id="quest-peek-btn" hidden>
+                👀 Подивитись, що в інших скриньках
+              </button>
+              <button type="button" class="btn-primary" id="quest-gift-back-btn">
+                ← Повернутися до рівнів
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Святкове сповіщення (наприклад, попередження про 10 хвилин на 1-му рівні) -->
+  <div class="alert-overlay" id="quest-alert-overlay" hidden>
+    <div class="alert-card" role="alertdialog" aria-modal="true" aria-labelledby="quest-alert-title">
+      <div class="alert-icon" id="quest-alert-icon" aria-hidden="true">⏳</div>
+      <h3 class="alert-title" id="quest-alert-title">Увага!</h3>
+      <p class="alert-text" id="quest-alert-text">
+        На все про все в тебе 10 хвилин, поспішай!
       </p>
-      <button type="button" class="btn-primary" id="quest-ok-btn">Зрозуміло, чекаю ✨</button>
+      <button type="button" class="btn-primary alert-btn" id="quest-alert-confirm-btn">
+        Я готова! Почати ⏱
+      </button>
     </div>
   </div>
 
