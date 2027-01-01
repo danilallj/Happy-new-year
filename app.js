@@ -3,7 +3,7 @@
 // =========================================
 
 // Коли захочеш відкрити квест для Даші — заміни false на true:
-const DASHA_QUEST_OPEN = false;
+const DASHA_QUEST_OPEN = true;
 
 const TOTAL_LEVELS = 5;
 const REQUIRED_KEYS_FOR_GIFT = 3;
